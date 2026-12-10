@@ -80,10 +80,11 @@
       .alert.amber b{ color:var(--amber); }
 
       /* ---------- tabs ---------- */
-      .tabs{ display:grid; grid-template-columns:repeat(5,1fr); gap:6px; margin:20px 0 16px; background:var(--surface); border:1px solid var(--line); border-radius:13px; padding:5px; }
+      .tabs{ display:grid; grid-template-columns:repeat(7,1fr); gap:6px; margin:20px 0 16px; background:var(--surface); border:1px solid var(--line); border-radius:13px; padding:5px; }
       .tab{ appearance:none; border:none; background:none; color:var(--ink-2); font-weight:700; font-size:.86rem; padding:9px 2px; border-radius:9px; cursor:pointer; min-height:40px; }
       .tab[aria-selected="true"]{ background:var(--navy); color:#fff; }
       @media (prefers-color-scheme: dark){ .tab[aria-selected="true"]{ background:var(--surface-2); color:var(--gold-bright); } }
+      @media (max-width:560px){ .tabs{ grid-template-columns:repeat(4,1fr); } .tab{ font-size:.8rem; } }
       .panel{ display:none; }
       .panel.show{ display:block; }
 
@@ -197,6 +198,83 @@
   </head>
   <body>
     <div class="app">
+      <!-- ================= LANDING (v2) ================= -->
+      <!-- v4 — unified Create + Open app for the fully immutable contracts.
+           Adds NFTs + cross-chain USDC swaps (CCTP V2) to the v3 wallet.
+           No admin-control UI: the registry is immutable after deployment.
+           Backup is the downloaded wots-key-0.json key file, not seed words.
+           FACTORY_ADDRESS below is still the zero address until the factory is deployed. -->
+      <!-- No wallet is shown by default. Every visitor either creates their
+           own Stork Wallet through the factory or opens one they already own. -->
+      <div id="landing-view">
+        <div class="alert amber" style="margin-top:14px;"><b>Beta — unaudited prototype.</b> These contracts have not had a formal audit. Use test amounts only until the scans and review are done.</div>
+        <div class="card" style="margin-top:14px;">
+          <h2 style="margin:0 0 6px;font-size:1.25rem;">Your wallet, your keys</h2>
+          <p style="margin:0;color:var(--ink-2);">Stork Wallet is a post-quantum wallet on Polygon. Your spends are signed with one-time WOTS+ keys and every spend needs a bounded, expiring permit you issue. Create a wallet of your own — it is yours alone, and only you (as its issuer) can issue its permits.</p>
+          <div class="btnrow" style="margin-top:16px;">
+            <button class="btn primary" id="btn-go-create" type="button">Create my Stork Wallet</button>
+            <button class="btn" id="btn-go-open" type="button">Open my wallet</button>
+          </div>
+          <p class="hint" id="landing-factory-note">Factory: checking…</p>
+        </div>
+
+        <!-- ============ CREATE ============ -->
+        <div class="card hidden" id="create-view" style="margin-top:14px;">
+          <h2 style="margin:0 0 4px;font-size:1.2rem;">Create my Stork Wallet</h2>
+          <p style="margin:0;color:var(--ink-2);">Three steps, all in your browser. Your keys are generated on this device and never sent anywhere.</p>
+          <h3 style="margin:16px 0 4px;">1 · Generate your keys</h3>
+          <p class="hint">Two one-time WOTS+ keys (Key 0 deploys the wallet, Key 1 is the next key your first operation rotates to) plus a separate recovery secret.</p>
+          <div class="btnrow"><button class="btn primary" id="btn-create-gen" type="button">Generate my keys</button>
+          <span class="chip warn" id="create-selfcheck">Not generated yet</span></div>
+          <div id="create-keys-out" class="hidden">
+            <div class="srow"><span class="k">Key 0 hash</span><span class="v mono" id="create-pkhash">—</span></div>
+            <div class="srow"><span class="k">Key 1 hash (next)</span><span class="v mono" id="create-next-pkhash">—</span></div>
+            <div class="srow"><span class="k">Recovery key hash</span><span class="v mono" id="create-recovery-hash">—</span></div>
+          </div>
+          <h3 style="margin:16px 0 4px;">2 · Back up the key file</h3>
+          <p class="hint">The downloaded file <b>is</b> the keys to the wallet. Store it offline and never share it. Without it, the wallet cannot sign again.</p>
+          <div class="btnrow"><button class="btn" id="btn-create-download" type="button" disabled>Download key file (wots-key-0.json)</button>
+          <span class="small" id="create-dl-note">Generate keys first.</span></div>
+          <h3 style="margin:16px 0 4px;">3 · Deploy through the factory</h3>
+          <p class="hint">One transaction from your MetaMask account deploys your own registry + wallet pair. You pay the Polygon gas; the creation fee is shown before you confirm.</p>
+          <div class="btnrow"><button class="btn" id="btn-create-connect" type="button">Connect MetaMask</button>
+          <span class="small" id="create-account">Not connected</span></div>
+          <div id="create-deploy-info" class="hidden">
+            <div class="srow"><span class="k">Creation fee</span><span class="v" id="create-fee">—</span></div>
+            <div class="srow"><span class="k">Your wallet will be</span><span class="v mono" id="create-pred-wallet">—</span></div>
+            <div class="srow"><span class="k">Your registry will be</span><span class="v mono" id="create-pred-registry">—</span></div>
+          </div>
+          <div class="btnrow"><button class="btn primary" id="btn-create-deploy" type="button" disabled>Deploy my wallet</button></div>
+          <div class="err-text" id="create-err"></div>
+          <div id="create-result" class="hidden">
+            <div class="ok-text show" id="create-ok">Your Stork Wallet is live on Polygon.</div>
+            <div class="srow"><span class="k">Wallet</span><span class="v mono" id="create-res-wallet">—</span></div>
+            <div class="srow"><span class="k">Registry</span><span class="v mono" id="create-res-registry">—</span></div>
+            <div class="srow"><span class="k">Transaction</span><span class="v mono" id="create-res-tx">—</span></div>
+            <div class="btnrow">
+              <button class="btn" id="btn-copy-new-wallet" type="button" data-copy="">Copy wallet address</button>
+              <button class="btn primary" id="btn-create-open" type="button">Open my new wallet</button>
+            </div>
+            <p class="hint">Fund it with 5 POL for the test run (runbook Step 4) — test amounts only — then run the POL send before any USDC.</p>
+          </div>
+        </div>
+
+        <!-- ============ OPEN ============ -->
+        <div class="card hidden" id="open-view" style="margin-top:14px;">
+          <h2 style="margin:0 0 4px;font-size:1.2rem;">Open my wallet</h2>
+          <p style="margin:0;color:var(--ink-2);">Paste the wallet and registry addresses the factory gave you when you created it. The app checks on-chain that the registry really belongs to that wallet before opening it.</p>
+          <label class="field"><span>Wallet address</span>
+            <input class="finput mono" id="in-open-wallet" type="text" placeholder="0x…" autocomplete="off" spellcheck="false" /></label>
+          <label class="field"><span>Permit registry address</span>
+            <input class="finput mono" id="in-open-registry" type="text" placeholder="0x…" autocomplete="off" spellcheck="false" /></label>
+          <div class="btnrow"><button class="btn primary" id="btn-open-wallet" type="button">Open wallet</button>
+          <button class="btn" id="btn-forget-saved" type="button">Forget saved wallet</button></div>
+          <div class="err-text" id="open-err"></div>
+          <p class="hint" id="open-saved-note"></p>
+        </div>
+      </div>
+      <div id="wallet-view" hidden>
+        <div class="alert amber" style="margin-top:14px;"><b>Beta — unaudited prototype.</b> These contracts have not had a formal audit. Use test amounts only until the scans and review are done.</div>
 
       <!-- ================= HEADER ================= -->
       <header class="app-head">
@@ -214,11 +292,11 @@
           <div>
             <div class="acct-label">Wallet · Polygon Mainnet</div>
             <div class="addr-row">
-              <span class="addr-short">0xcF5a…D04C</span>
-              <button class="iconbtn" data-copy="0xcF5aF9ffB902D07ce44d3503750E5696edb1D04C" aria-label="Copy wallet address">
+              <span class="addr-short" id="hdr-addr-short">—</span>
+              <button class="iconbtn" id="btn-copy-wallet" data-copy="" aria-label="Copy wallet address">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
               </button>
-              <a class="iconbtn" href="https://polygonscan.com/address/0xcF5aF9ffB902D07ce44d3503750E5696edb1D04C" target="_blank" rel="noopener" aria-label="View wallet on PolygonScan">
+              <a class="iconbtn" id="link-scan-wallet" href="https://polygonscan.com" target="_blank" rel="noopener" aria-label="View wallet on PolygonScan">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7"/><path d="M8 7h9v9"/></svg>
               </a>
             </div>
@@ -249,13 +327,14 @@
         </div>
       </div>
 
-      <div class="alert red" id="alert-paused"><b>Kill switch is ON.</b> The permit registry is paused — permanently. No permit can be issued or spent from this wallet again.</div>
-      <div class="alert amber" id="alert-rpc"><b>Can't reach Polygon right now.</b> Balances and lists may be stale. Check your connection and tap Refresh.</div>
+        <div class="alert amber" id="alert-rpc"><b>Can't reach Polygon right now.</b> Balances and lists may be stale. Check your connection and tap Refresh.</div>
 
       <!-- ================= TABS ================= -->
       <nav class="tabs" role="tablist" aria-label="Wallet views">
         <button class="tab" role="tab" data-tab="tokens" aria-selected="true">Tokens</button>
         <button class="tab" role="tab" data-tab="send" aria-selected="false">Send</button>
+        <button class="tab" role="tab" data-tab="nfts" aria-selected="false">NFTs</button>
+        <button class="tab" role="tab" data-tab="swap" aria-selected="false">Swap</button>
         <button class="tab" role="tab" data-tab="permits" aria-selected="false">Permits</button>
         <button class="tab" role="tab" data-tab="activity" aria-selected="false">Activity</button>
         <button class="tab" role="tab" data-tab="security" aria-selected="false">Security</button>
@@ -342,6 +421,127 @@
         </div>
       </section>
 
+      <!-- ================= NFTS ================= -->
+      <section class="panel" id="panel-nfts" aria-label="NFTs">
+        <div class="panelhead"><h2>NFTs</h2><button class="btn small" id="btn-refresh-nfts">Refresh</button></div>
+        <p class="panelnote">NFTs this wallet holds on Polygon. Add one by its contract address and token ID — ownership is checked live on-chain. Receiving needs nothing here: anyone can send an NFT to this wallet with <span class="mono">safeTransferFrom</span> and the wallet accepts it.</p>
+        <div id="nft-list"><div class="empty">No NFTs added yet. Add one below — it stays listed for this session.</div></div>
+        <div class="addtoken">
+          <label class="flabel" for="in-nft-contract">Add an NFT</label>
+          <div class="inline-form">
+            <input class="finput mono" id="in-nft-contract" type="text" placeholder="NFT contract address · 0x…" autocomplete="off" spellcheck="false" />
+            <input class="finput" id="in-nft-tokenid" type="text" inputmode="numeric" placeholder="Token ID" autocomplete="off" />
+            <select class="finput" id="in-nft-kind" style="max-width:150px;">
+              <option value="1">ERC721</option>
+              <option value="2">ERC1155</option>
+            </select>
+            <button class="btn" id="btn-add-nft">Add NFT</button>
+          </div>
+          <p class="hint" id="add-nft-msg">Ownership is checked live on Polygon (ERC721 <span class="mono">ownerOf</span>, ERC1155 <span class="mono">balanceOf</span>). NFTs added here are listed for this session only.</p>
+        </div>
+
+        <div class="stepcard" style="margin-top:16px;">
+          <h3>Send an NFT</h3>
+          <p>Every NFT send runs under its own permit, issued by the issuer account and signed with your WOTS key — the same two steps as a token payment. The permit pins this exact collection and token ID, so it can never be used on a different NFT.</p>
+          <label class="flabel" for="f-nft-select">NFT</label>
+          <select class="finput" id="f-nft-select">
+            <option value="">Add an NFT above first</option>
+          </select>
+          <label class="flabel" for="f-nft-to">Recipient address</label>
+          <input class="finput mono" id="f-nft-to" type="text" placeholder="0x…" autocomplete="off" spellcheck="false" />
+          <div id="nft-amount-wrap">
+            <label class="flabel" for="f-nft-amt">Amount (ERC1155 copies)</label>
+            <input class="finput" id="f-nft-amt" type="text" inputmode="decimal" placeholder="1" autocomplete="off" />
+          </div>
+          <div id="nft-cap-wrap">
+            <label class="flabel" for="f-nft-cap">Permit cap (maximum copies this permit can ever send)</label>
+            <input class="finput" id="f-nft-cap" type="text" inputmode="decimal" placeholder="Defaults to the amount" autocomplete="off" />
+          </div>
+          <label class="flabel" for="f-nft-expiry">Permit expires in (hours)</label>
+          <input class="finput" id="f-nft-expiry" type="number" min="1" max="8760" value="24" />
+          <p class="hint">ERC721 permits always cover exactly 1 token — the cap is fixed at 1 and the amount is always 1. The issuer account signs the permit; your WOTS key signs the send itself.</p>
+          <div class="review" id="nft-review"></div>
+          <div class="btnrow" style="margin-top:16px;">
+            <button class="btn" id="btn-nft-review">Review NFT send</button>
+            <button class="btn primary" id="btn-nft-send" disabled>Sign &amp; send NFT</button>
+          </div>
+          <ol class="sendlog" id="nft-log"></ol>
+          <div class="err-text" id="nft-err"></div>
+          <div class="ok-text" id="nft-ok"></div>
+        </div>
+      </section>
+
+      <!-- ================= SWAP ================= -->
+      <section class="panel" id="panel-swap" aria-label="Swap">
+        <div class="panelhead"><h2>Swap</h2></div>
+        <div class="alert amber show"><b>USDC and POL.</b> This swap moves USDC on Polygon to another chain through Circle CCTP V2 — or swaps your POL for USDC first, on Polygon through QuickSwap, and then either keeps the USDC here or carries it to another chain in the same step. POL can now cross: the QuickSwap leg runs first, then CCTP, in one atomic call — if either leg fails, everything reverts and no USDC is left stuck in between.</div>
+        <p class="panelnote">Your POL on Polygon: <b id="swap-pol-bal">—</b> · Your USDC on Polygon: <b id="swap-usdc-bal">—</b></p>
+        <div class="stepcard">
+          <h3>Swap</h3>
+          <p id="swap-mode-blurb">Your USDC is <b>burned on Polygon</b> and <b>minted on the destination chain</b> to the address you give, after Circle attests the burn — about <b>13–19 minutes</b> for a standard transfer. The mint is completed off-chain, and this wallet never holds the destination output: it never receives or custodies anything on any other chain.</p>
+          <label class="flabel" for="f-swap-mode">What are you swapping?</label>
+          <select class="finput" id="f-swap-mode">
+            <option value="usdc">USDC → another chain</option>
+            <option value="pol-usdc">POL → USDC, kept on Polygon</option>
+            <option value="pol-cross">POL → USDC → another chain</option>
+          </select>
+          <div id="swap-dest-fields">
+            <label class="flabel" for="f-swap-dest">Destination chain</label>
+            <select class="finput" id="f-swap-dest">
+              <option value="0">Ethereum</option>
+              <option value="1">Avalanche C-Chain</option>
+              <option value="2">OP Mainnet (Optimism)</option>
+              <option value="3">Arbitrum One</option>
+              <option value="5">Solana</option>
+              <option value="6">Base</option>
+            </select>
+            <label class="flabel" for="f-swap-to" id="f-swap-to-label">Destination recipient address (0x…)</label>
+            <input class="finput mono" id="f-swap-to" type="text" placeholder="0x…" autocomplete="off" spellcheck="false" />
+            <p class="hint" id="swap-to-hint">The USDC is minted to this address on the destination chain. For Solana, paste the Solana address (base58) instead.</p>
+          </div>
+          <label class="flabel" for="f-swap-amt" id="f-swap-amt-label">Amount (USDC)</label>
+          <input class="finput" id="f-swap-amt" type="text" inputmode="decimal" placeholder="0.00" autocomplete="off" />
+          <div id="swap-pol-fields" style="display:none;">
+            <label class="flabel" for="f-swap-slippage">Slippage — how much less USDC you'll still accept</label>
+            <select class="finput" id="f-swap-slippage">
+              <option value="50">0.5%</option>
+              <option value="100" selected>1%</option>
+              <option value="custom">Custom…</option>
+            </select>
+            <div id="swap-slippage-custom-wrap" style="display:none;">
+              <label class="flabel" for="f-swap-slippage-custom">Custom slippage (%)</label>
+              <input class="finput" id="f-swap-slippage-custom" type="text" inputmode="decimal" placeholder="e.g. 2.5" autocomplete="off" />
+            </div>
+            <p class="hint">The rate is read live from QuickSwap when you review. The minimum USDC out is the quoted amount minus this slippage — the swap reverts on-chain if the market moves past it, so you never get less than the minimum you approved.</p>
+            <p class="hint">Swap deadline: the deadline is the block's own timestamp, set inside the contract — the swap runs in the block your transaction lands in, or not at all. There is nothing to set here.</p>
+            <div class="btnrow" style="margin-top:8px;">
+              <button class="btn" id="btn-swap-quote" type="button">Check the rate</button>
+            </div>
+            <p class="hint" id="swap-quote">No rate checked yet — enter a POL amount above, then check the rate or review the swap.</p>
+          </div>
+          <label class="flabel" for="f-swap-permit-mode">Permit</label>
+          <select class="finput" id="f-swap-permit-mode">
+            <option value="new">Create a new USDC permit for this swap</option>
+          </select>
+          <div id="swap-new-permit-fields">
+            <label class="flabel" for="f-swap-cap" id="f-swap-cap-label">Permit cap (maximum USDC this permit can ever swap)</label>
+            <input class="finput" id="f-swap-cap" type="text" inputmode="decimal" placeholder="Defaults to the amount" autocomplete="off" />
+            <label class="flabel" for="f-swap-expiry">Permit expires in (hours)</label>
+            <input class="finput" id="f-swap-expiry" type="number" min="1" max="8760" value="24" />
+            <p class="hint" id="swap-permit-hint">The permit names this wallet as its spender and is bound to USDC on first use. It can be revoked at any time from the Permits tab. The issuer account signs the issue transaction; your WOTS key signs the swap itself.</p>
+          </div>
+          <div class="review" id="swap-review"></div>
+          <div class="btnrow" style="margin-top:16px;">
+            <button class="btn" id="btn-swap-review">Review swap</button>
+            <button class="btn primary" id="btn-swap-send" disabled>Sign &amp; swap</button>
+          </div>
+          <ol class="sendlog" id="swap-log"></ol>
+          <div class="err-text" id="swap-err"></div>
+          <div class="ok-text" id="swap-ok"></div>
+        </div>
+        <p class="hint">How it works: every swap runs under a DBPrecept permit, exactly like a token payment. A USDC swap approves Circle's TokenMessenger V2 for exactly the swap amount and calls its <span class="mono">depositForBurn</span>. A POL swap first trades the POL for USDC on Polygon through QuickSwap's V2 router (path WPOL → USDC) at the live rate you reviewed, with your slippage floor enforced on-chain — then either keeps the USDC in this wallet, or burns it through <span class="mono">depositForBurn</span> in the same call. After a burn, Circle's attestation (~13–19 min) lets anyone complete the mint on the destination chain; nothing further is needed from this wallet.</p>
+      </section>
+
       <!-- ================= PERMITS ================= -->
       <section class="panel" id="panel-permits" aria-label="Permits">
         <div class="panelhead"><h2>Permits</h2><button class="btn small" id="btn-refresh-permits">Refresh</button></div>
@@ -352,7 +552,7 @@
       <!-- ================= ACTIVITY ================= -->
       <section class="panel" id="panel-activity" aria-label="Activity">
         <div class="panelhead"><h2>Activity</h2><button class="btn small" id="btn-refresh-activity">Refresh</button></div>
-        <p class="panelnote">Built from this wallet's on-chain events — transfers, permit use, and key rotations — over roughly the last 100,000 blocks. <a href="https://polygonscan.com/address/0xcF5aF9ffB902D07ce44d3503750E5696edb1D04C" target="_blank" rel="noopener">Full history on PolygonScan ↗</a></p>
+        <p class="panelnote">Built from this wallet's on-chain events — transfers, permit use, and key rotations — over roughly the last 100,000 blocks. <a id="link-scan-activity" href="https://polygonscan.com" target="_blank" rel="noopener">Full history on PolygonScan ↗</a></p>
         <div id="activity-list"><div class="empty">Reading recent activity…</div></div>
       </section>
 
@@ -365,7 +565,6 @@
           <div class="srow"><span class="k">Current key hash</span><span class="v mono" id="sec-key-hash">—</span></div>
           <div class="srow"><span class="k">Key file</span><span class="v" id="sec-key-file">Not loaded</span></div>
           <div class="srow"><span class="k">Pending operation</span><span class="v" id="sec-pending">—</span></div>
-          <div class="srow"><span class="k">Kill switch (registry pause)</span><span class="v" id="sec-paused">—</span></div>
           <div class="srow"><span class="k">Recovery key hash</span><span class="v mono" id="sec-recovery-hash">—</span></div>
         </div>
 
@@ -385,20 +584,14 @@
           <p class="hint" id="recovery-none">No pending operation right now — recovery is armed and standing by.</p>
         </div>
 
-        <div class="dangerzone">
-          <h3>Kill switch</h3>
-          <p>Pausing the registry is <b>permanent and irreversible</b> — there is no unpause. Once tripped, no permit can ever be issued or spent from this wallet again. Only the issuer account can trip it.</p>
-          <button class="btn danger" id="btn-pause">Pause the registry forever</button>
-          <div class="err-text" id="pause-err"></div>
-        </div>
 
         <div class="stepcard" style="margin-top:14px;">
           <h3>Contracts</h3>
-          <div class="srow"><span class="k">Wallet</span><span class="v mono">0xcF5aF9ffB902D07ce44d3503750E5696edb1D04C</span></div>
-          <div class="srow"><span class="k">Permit registry</span><span class="v mono">0x9D8fAC3a209efCFc882A1dD5dbc00Ca94cA59170</span></div>
-          <div class="srow"><span class="k">WOTS verifier</span><span class="v mono">0xfB8aeEa8Da5B648f474736c8ceDC899fe28625F1</span></div>
-          <div class="srow"><span class="k">EntryPoint v0.7</span><span class="v mono">0x0000000071727De22E5E9d8BAf0edAc6f37da032</span></div>
-          <div class="srow"><span class="k">Issuer / deployer</span><span class="v mono">0x118Fc9f45223FF1D2a0D4631E141938b2160BB27</span></div>
+          <div class="srow"><span class="k">Wallet</span><span class="v mono" id="sec-addr-wallet">—</span></div>
+          <div class="srow"><span class="k">Permit registry</span><span class="v mono" id="sec-addr-registry">—</span></div>
+          <div class="srow"><span class="k">WOTS verifier</span><span class="v mono" id="sec-addr-verifier">—</span></div>
+          <div class="srow"><span class="k">EntryPoint v0.7</span><span class="v mono" id="sec-addr-entry">—</span></div>
+          <div class="srow"><span class="k">Issuer (this wallet)</span><span class="v mono" id="sec-addr-issuer">—</span></div>
           <p class="hint">Free to use — this wallet charges no fee. Network gas is paid in POL by the wallet itself on each operation.</p>
         </div>
       </section>
@@ -430,6 +623,7 @@
         Stork Wallet · Office of Arshad Khalil Redd — DBPrecept Clearing House<br />
         WOTS+ post-quantum signatures · DBPrecept permits · ERC-4337 on Polygon
       </footer>
+    </div><!-- /#wallet-view -->
     </div>
 
     <!-- ================= RECEIVE ================= -->
@@ -438,9 +632,9 @@
         <h2 id="receive-h">Receive</h2>
         <p>Send POL or any ERC20 token on the <b>Polygon network</b> to this address. Assets sent on other networks can't be recovered by this wallet.</p>
         <div class="qrbox" id="qr-box"></div>
-        <div class="fulladdr">0xcF5aF9ffB902D07ce44d3503750E5696edb1D04C</div>
+        <div class="fulladdr" id="receive-fulladdr">—</div>
         <div class="btnrow" style="justify-content:center;">
-          <button class="btn primary" data-copy="0xcF5aF9ffB902D07ce44d3503750E5696edb1D04C">Copy address</button>
+          <button class="btn primary" id="btn-copy-receive" data-copy="">Copy address</button>
           <button class="btn" id="btn-close-receive">Done</button>
         </div>
       </div>
@@ -646,12 +840,40 @@
     /* ================================================================
        Constants & state
        ================================================================ */
-    var WALLET   = "0xcF5aF9ffB902D07ce44d3503750E5696edb1D04C";
-    var REGISTRY = "0x9D8fAC3a209efCFc882A1dD5dbc00Ca94cA59170";
+    /* FACTORY_ADDRESS — paste the deployed StorkWalletFactory address here
+       after deploying it (see DEPLOY-FACTORY.md). Until then it stays the zero
+       address and "Create my Stork Wallet" tells the visitor the factory is
+       not live yet. The factory is NOT deployed as of this build. */
+    var FACTORY_ADDRESS = "0xaf0F8472A30383944D7948eaB7339859aCbC2517";
+    var WALLET = null;   /* this visitor's wallet — set by Create / Open, never a default */
+    var REGISTRY = null; /* this visitor's registry — set by Create / Open */
+    var ISSUER = null;   /* this wallet's registry issuer — read from the chain per wallet */
     var VERIFIER = "0xfB8aeEa8Da5B648f474736c8ceDC899fe28625F1";
     var ENTRY    = "0x0000000071727De22E5E9d8BAf0edAc6f37da032";
-    var ISSUER   = "0x118Fc9f45223FF1D2a0D4631E141938b2160BB27";
     var USDC     = "0x3c499c542cEF5E3811e1192ce70d8cC03d5c3359";
+    /* QuickSwap V2 Router + WPOL — the POL swap leg. Same addresses as
+       the wallet contract hardcodes (QUICKSWAP_V2_ROUTER, WPOL); the
+       app only ever reads the router (getAmountsOut), never trades. */
+    var QUICKSWAP_ROUTER = "0xa5E0829CaCEd8fFDD4De3c43696c57F7D7A678ff";
+    var WPOL = "0x0d500B1d8E8eF31E21C99d1Db9A6444d3ADf1270";
+    /* Permit kinds (DBPreceptPermitRegistry.PermitKind): 0 = Fungible, 1 = ERC721, 2 = ERC1155 */
+    var KIND = { Fungible: 0, ERC721: 1, ERC1155: 2 };
+    /* Circle CCTP V2 destination domains. Polygon itself is domain 7 and is NOT
+       offered: burning USDC on Polygon to re-mint it on Polygon is pointless.
+       Solana (5) takes a base58 Solana address as its mint recipient; the EVM
+       chains take a 0x address. The messenger itself
+       (0x28b5a0e9C621a5BadaA536219b3a228C8168cf5d, same on every chain) is
+       hardcoded in the wallet, not the app — the app never calls it. This
+       list is only the picker's source of truth. */
+    var CCTP_DOMAINS = [
+      { id: 0, name: "Ethereum", explorer: "https://etherscan.io" },
+      { id: 1, name: "Avalanche C-Chain", explorer: "https://snowtrace.io" },
+      { id: 2, name: "OP Mainnet (Optimism)", explorer: "https://optimistic.etherscan.io" },
+      { id: 3, name: "Arbitrum One", explorer: "https://arbiscan.io" },
+      { id: 5, name: "Solana", explorer: "https://solscan.io" },
+      { id: 6, name: "Base", explorer: "https://basescan.org" }
+    ];
+    function cctpDomainById(id){ for (var i = 0; i < CCTP_DOMAINS.length; i++) if (CCTP_DOMAINS[i].id === id) return CCTP_DOMAINS[i]; return null; }
     var NATIVE_POL = "0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE";
     var CHAIN_ID = 137;
     var RPCS = ["https://polygon-bor-rpc.publicnode.com", "https://polygon.drpc.org"];
@@ -659,7 +881,7 @@
     var state = {
       polWei: null, usdcRaw: null, polPrice: null,
       wotsIndex: null, curPkHash: null, recoveryKeyHash: null, pendingDigest: null,
-      paused: null, issuer: null, nextNonce: null,
+      issuer: null, nextNonce: null,
       permits: [],            /* decoded registry permits */
       tokens: [               /* sendable / listed assets */
         { id: "POL",  symbol: "POL",  name: "Polygon",  decimals: 18, asset: NATIVE_POL, erc20: null },
@@ -667,7 +889,10 @@
       ],
       keyFile: null,          /* { keys:[{index, seed, sk, pkHash}], recoverySecret, raw } */
       account: null,          /* connected issuer/submitter account */
-      reviewedOp: null        /* built + reviewed payment awaiting send */
+      reviewedOp: null,       /* built + reviewed payment awaiting send */
+      nfts: [],               /* added NFTs: {contract, tokenId, kind, owned, balance} — this session only */
+      reviewedNftOp: null,    /* built + reviewed NFT send awaiting send */
+      reviewedSwapOp: null    /* built + reviewed swap awaiting send */
     };
     function assetById(id){ for (var i = 0; i < state.tokens.length; i++) if (state.tokens[i].id === id) return state.tokens[i]; return null; }
     function $(id){ return document.getElementById(id); }
@@ -700,6 +925,8 @@
       if (name === "permits") loadPermits();
       if (name === "activity") loadActivity();
       if (name === "security") loadSecurity();
+      if (name === "nfts") renderNFTs();
+      if (name === "swap") renderSwapTab();
     }
     document.querySelectorAll(".tab").forEach(function(t){
       t.addEventListener("click", function(){ showTab(t.getAttribute("data-tab")); });
@@ -883,7 +1110,7 @@
     }
 
     /* ================================================================
-       Security reads (key index, kill switch, recovery, pending op)
+       Security reads (key index, recovery, pending op)
        ================================================================ */
     var securityBusy = false;
     function loadSecurity(){
@@ -894,7 +1121,6 @@
         callJob(WALLET, callData("wotsIndex()")),
         callJob(WALLET, callData("recoveryKeyHash()")),
         callJob(WALLET, callData("pendingOperationDigest()")),
-        callJob(REGISTRY, callData("paused()")),
         callJob(REGISTRY, callData("issuer()"))
       ];
       runAll(jobs).then(function(r){
@@ -902,14 +1128,18 @@
         if (typeof r[1] !== "undefined") state.wotsIndex = Number(wordAt(r[1], 0));
         if (typeof r[2] !== "undefined") state.recoveryKeyHash = r[2];
         if (typeof r[3] !== "undefined") state.pendingDigest = r[3];
-        if (typeof r[4] !== "undefined") state.paused = wordAt(r[4], 0) !== 0n;
-        if (typeof r[5] !== "undefined") state.issuer = addrAt(r[5], 0);
+        if (typeof r[4] !== "undefined"){ state.issuer = addrAt(r[4], 0); ISSUER = state.issuer; }
         renderSecurity();
         securityBusy = false;
       }).catch(function(){ securityBusy = false; });
     }
     function isZeroHash(h){ return !h || /^0x0{64}$/i.test(h); }
     function renderSecurity(){
+      if (WALLET) $("sec-addr-wallet").textContent = WALLET;
+      if (REGISTRY) $("sec-addr-registry").textContent = REGISTRY;
+      $("sec-addr-verifier").textContent = VERIFIER;
+      $("sec-addr-entry").textContent = ENTRY;
+      if (state.issuer) $("sec-addr-issuer").textContent = state.issuer;
       if (state.wotsIndex !== null) $("sec-key-index").textContent = "Key " + state.wotsIndex + " of the one-time key chain";
       if (state.curPkHash) $("sec-key-hash").textContent = state.curPkHash.slice(0, 14) + "…" + state.curPkHash.slice(-10);
       if (state.recoveryKeyHash) $("sec-recovery-hash").textContent = state.recoveryKeyHash.slice(0, 14) + "…" + state.recoveryKeyHash.slice(-10);
@@ -919,10 +1149,6 @@
         $("recovery-action").style.display = pending ? "block" : "none";
         $("recovery-none").style.display = pending ? "none" : "block";
         if (pending && state.keyFile && state.keyFile.recoverySecret) $("in-recovery-secret").value = state.keyFile.recoverySecret;
-      }
-      if (state.paused !== null){
-        $("sec-paused").textContent = state.paused ? "TRIPPED — paused forever" : "Armed — not paused";
-        $("alert-paused").classList.toggle("show", !!state.paused);
       }
       updateKeyStatus();
     }
@@ -965,6 +1191,7 @@
             var base = (i - 1) * 3;
             if (typeof r[base] === "undefined") continue;
             var raw = r[base];
+            var hasKind = String(raw).replace(/^0x/, "").length >= 576; /* 9 words */
             permits.push({
               nonce: i,
               spender: addrAt(raw, 0),
@@ -973,6 +1200,8 @@
               spent: wordAt(raw, 3),
               expiry: wordAt(raw, 4),
               revoked: wordAt(raw, 6) !== 0n,
+              kind: hasKind ? Number(wordAt(raw, 7)) : KIND.Fungible,
+              tokenId: hasKind ? wordAt(raw, 8) : 0n,
               remaining: typeof r[base + 1] !== "undefined" ? wordAt(r[base + 1], 0) : (wordAt(raw, 2) - wordAt(raw, 3)),
               valid: typeof r[base + 2] !== "undefined" ? wordAt(r[base + 2], 0) !== 0n : false
             });
@@ -980,6 +1209,7 @@
           state.permits = permits;
           renderPermits();
           syncPermitSelect();
+          syncSwapPermitSelect();
           permitsBusy = false;
         });
       }).catch(function(){
@@ -988,9 +1218,15 @@
       });
     }
     function fmtPermitAmount(v, p){
+      if (p && p.kind === KIND.ERC721) return v.toString() + (v === 1n ? " token" : " tokens");
+      if (p && p.kind === KIND.ERC1155) return v.toString() + (v === 1n ? " copy" : " copies");
       var info = permitAssetInfo(p);
       if (!info) return v.toLocaleString("en-US") + " units";
       return fmtUnits(v, info.decimals) + " " + info.symbol;
+    }
+    function permitKindLabel(p){
+      if (!p || p.kind === KIND.Fungible) return "Fungible";
+      return p.kind === KIND.ERC721 ? "ERC721" : "ERC1155";
     }
     function renderPermits(){
       var box = $("permit-list");
@@ -1008,7 +1244,9 @@
           (p.revoked ? "" : '<button class="btn small" style="margin-left:auto;" data-revoke="' + p.nonce + '">Revoke</button>') +
           '</div><div class="pgrid">' +
           '<span class="k">Spender</span><span class="v">' + (sameAddr(p.spender, WALLET) ? "This wallet" : shortAddr(p.spender)) + '</span>' +
+          '<span class="k">Kind</span><span class="v">' + permitKindLabel(p) + '</span>' +
           '<span class="k">Asset</span><span class="v">' + (info ? info.symbol : "Binds on first use") + '</span>' +
+          (p.kind ? '<span class="k">Token</span><span class="v">Token #' + p.tokenId.toString() + '</span>' : '') +
           '<span class="k">Cap</span><span class="v">' + fmtPermitAmount(p.cap, p) + '</span>' +
           '<span class="k">Spent</span><span class="v">' + fmtPermitAmount(p.spent, p) + '</span>' +
           '<span class="k">Remaining</span><span class="v">' + fmtPermitAmount(p.remaining, p) + '</span>' +
@@ -1032,6 +1270,7 @@
       state.permits.forEach(function(p){
         var st = permitStatus(p);
         if (st.label !== "Active") return;
+        if (p.kind !== KIND.Fungible) return; /* NFT permits can't pay a fungible send */
         var info = permitAssetInfo(p);
         var expDate = new Date(Number(p.expiry) * 1000).toLocaleDateString("en-US", { month: "short", day: "numeric" });
         html += '<option value="existing:' + p.nonce + '">Permit #' + p.nonce + ' — ' + fmtPermitAmount(p.remaining, p) + ' left' + (info ? "" : " · any asset") + ' · expires ' + expDate + '</option>';
@@ -1098,9 +1337,9 @@
           usdcTxWithTransfer[it.txHash] = 1; push(it);
         });
         var T_ISSUED = topicOf("PermitIssued(uint256,address,uint256,uint64)");
+        var T_NFT_ISSUED = topicOf("PermitNFTIssued(uint256,address,address,uint8,uint256,uint256,uint64)");
         var T_USED = topicOf("PermitUsed(uint256,address,address,address,uint256,uint256)");
         var T_REVOKED = topicOf("PermitRevoked(uint256,address)");
-        var T_PAUSED = topicOf("PausedForever(address)");
         regLogs.forEach(function(log){
           var it = base(log), t0 = log.topics[0];
           if (t0 === T_USED){
@@ -1115,19 +1354,23 @@
             it.kind = "permit"; it.title = "Permit #" + Number(BigInt(log.topics[1])) + " issued";
             it.sub = "Cap " + fmtUnits(wordAt(log.data, 0), 6) + " · spender " + shortAddr("0x" + log.topics[2].slice(-40));
             push(it);
+          } else if (t0 === T_NFT_ISSUED){
+            it.kind = "permit"; it.title = "NFT Permit #" + Number(BigInt(log.topics[1])) + " issued";
+            var nk = Number(wordAt(log.data, 0));
+            it.sub = (nk === 1 ? "ERC721" : "ERC1155") + " · Token #" + wordAt(log.data, 1).toString() + " · cap " + wordAt(log.data, 2).toString() + " · " + shortAddr("0x" + log.topics[3].slice(-40));
+            push(it);
           } else if (t0 === T_REVOKED){
             it.kind = "permit"; it.title = "Permit #" + Number(BigInt(log.topics[1])) + " revoked";
             it.sub = "By " + shortAddr("0x" + log.topics[2].slice(-40));
-            push(it);
-          } else if (t0 === T_PAUSED){
-            it.kind = "alert"; it.title = "Kill switch tripped";
-            it.sub = "Registry paused permanently";
             push(it);
           }
         });
         var T_ROTATED = topicOf("KeyRotated(uint256,uint256,bytes32,bytes32)");
         var T_VALUE = topicOf("ValueTransferred(address,address,uint256)");
         var T_CLEARED = topicOf("StuckOperationCleared(bytes32,uint256,bytes32)");
+        var T_NFT = topicOf("NFTTransferred(address,address,uint256,uint256,uint8)");
+        var T_SWAP = topicOf("CrossChainSwapInitiated(uint32,bytes32,uint256,uint64)");
+        var T_POL_SWAP = topicOf("PolToUsdcSwapped(uint256,uint256,uint256)");
         walletLogs.forEach(function(log){
           var it = base(log), t0 = log.topics[0];
           if (t0 === T_ROTATED){
@@ -1145,6 +1388,24 @@
           } else if (t0 === T_CLEARED){
             it.kind = "key"; it.title = "Stuck operation cleared";
             it.sub = "Recovery installed Key " + Number(BigInt(log.topics[2]));
+            push(it);
+          } else if (t0 === T_NFT){
+            var nkind = Number(wordAt(log.data, 1));
+            it.kind = "out"; it.title = "Sent NFT";
+            it.sub = (nkind === 1 ? "ERC721" : "ERC1155") + " · Token #" + Number(BigInt(log.topics[3])) + " · to " + shortAddr("0x" + log.topics[2].slice(-40));
+            it.amount = "−" + wordAt(log.data, 0).toString() + (nkind === 1 ? " token" : " copies");
+            push(it);
+          } else if (t0 === T_POL_SWAP){
+            it.kind = "out"; it.title = "Swapped POL for USDC";
+            it.sub = "On Polygon · USDC stays in this wallet";
+            it.amount = "−" + fmtUnits(wordAt(log.data, 0), 18) + " POL → +" + fmtUnits(wordAt(log.data, 1), 6) + " USDC";
+            push(it);
+          } else if (t0 === T_SWAP){
+            var domId = Number(BigInt(log.topics[1]));
+            var dom = cctpDomainById(domId);
+            it.kind = "out"; it.title = "Swapped USDC cross-chain";
+            it.sub = "Burned on Polygon → " + (dom ? dom.name : "domain " + domId) + " · CCTP nonce " + wordAt(log.data, 1).toString();
+            it.amount = "−" + fmtUnits(wordAt(log.data, 0), 6) + " USDC";
             push(it);
           }
         });
@@ -1338,10 +1599,10 @@
       if (!state.account){ chip.className = "chip warn"; chip.textContent = "Not connected"; ok.classList.remove("show"); return; }
       if (sameAddr(state.account, ISSUER)){
         chip.className = "chip ok"; chip.textContent = "Issuer connected";
-        ok.textContent = "Connected " + shortAddr(state.account) + " — the issuer account. It can issue and revoke permits, trip the kill switch, and submit operations to the EntryPoint.";
+        ok.textContent = "Connected " + shortAddr(state.account) + " — the issuer account. It can issue and revoke permits and submit operations to the EntryPoint.";
       } else {
         chip.className = "chip warn"; chip.textContent = "Connected · not the issuer";
-        ok.textContent = "Connected " + shortAddr(state.account) + ". It can submit signed operations to the EntryPoint, but issuing, revoking, and the kill switch need the issuer account " + shortAddr(ISSUER) + ".";
+        ok.textContent = "Connected " + shortAddr(state.account) + ". It can submit signed operations to the EntryPoint, but issuing and revoking need the issuer account " + shortAddr(ISSUER) + ".";
       }
       ok.classList.add("show");
     }
@@ -1429,7 +1690,6 @@
       if (/^0x0{40}$/i.test(to)) return fail("The recipient can't be the zero address.");
       var amount = parseUnits($("f-amt").value, asset.decimals);
       if (amount === null || amount <= 0n) return fail("Enter an amount greater than zero, with at most " + asset.decimals + " decimal places.");
-      if (state.paused) return fail("The registry is paused — the kill switch has been tripped. No further spends are possible.");
       if (state.pendingDigest && !isZeroHash(state.pendingDigest)) return fail("A previous operation is still pending on this wallet. Clear it in Security → Recovery before sending again.");
       if (!state.keyFile) return fail("Load your secret key file first (step 1).");
       var info = signingKeyInfo();
@@ -1484,8 +1744,8 @@
         $("btn-send").disabled = false;
       }).catch(function(){ fail("Couldn't read the current Polygon gas price — check your connection and review again."); });
     });
-    function addLog(text){
-      var log = $("send-log"); log.classList.add("show");
+    function addLog(text, listEl){
+      var log = listEl || $("send-log"); log.classList.add("show");
       var li = document.createElement("li");
       var st = document.createElement("span"); st.className = "st doing"; st.textContent = "…";
       var tx = document.createElement("span"); tx.textContent = text;
@@ -1497,6 +1757,62 @@
       var st = li.querySelector(".st"); st.className = "st " + cls; st.textContent = mark;
       if (text) li.querySelector("span:last-child").textContent = text;
     }
+    /* ================================================================
+       Shared UserOp submit — the ONE path every spend uses.
+       EntryPoint nonce → build the operation → WOTS-sign it locally
+       (self-verified against the on-chain key hash) → submit with
+       handleOps from the connected account → receipt + success check.
+       Token sends, NFT sends and swaps all call this; nothing here
+       invents a second signing flow.
+       ================================================================ */
+    function submitUserOp(callDataBytes, logEl, gas){
+      var info = signingKeyInfo();
+      if (!info || !info.signing) return Promise.reject(new Error("The loaded key file doesn't hold the wallet's current key — see Send tab, step 1."));
+      if (!info.next) return Promise.reject(new Error("The key file has no next key for rotation — generate one in Send tab, step 1 and download the updated file."));
+      var liNonce = addLog("Reading the wallet's EntryPoint nonce…", logEl);
+      return rpc("eth_call", [{ to: ENTRY, data: callData("getNonce(address,uint192)", addrBytes(WALLET), uint256Bytes(0)) }, "latest"]).then(function(nonceHex){
+        setLog(liNonce, "done", "✓", "EntryPoint nonce " + BigInt(nonceHex).toString());
+        return BigInt(nonceHex);
+      }).then(function(epNonce){
+        var liBuild = addLog("Building the operation…", logEl);
+        var userOp = {
+          sender: WALLET, nonce: epNonce, initCode: new Uint8Array(0), callData: callDataBytes,
+          accountGasLimits: uint256Bytes((GAS.verification << 128n) | GAS.call),
+          preVerificationGas: GAS.preVerification,
+          gasFees: uint256Bytes((gas.priority << 128n) | gas.maxFee),
+          paymasterAndData: new Uint8Array(0), signature: new Uint8Array(0)
+        };
+        var hash = userOpHash(userOp);
+        setLog(liBuild, "done", "✓", "Operation built · hash 0x" + bytesToHex(hash).slice(0, 12) + "…");
+        var liSign = addLog("Signing with WOTS Key " + info.signing.index + " — on this device only…", logEl);
+        var sigChains = wotsSign(info.signing.sk, hash);
+        if (!wotsVerify(hash, sigChains, info.signing.pkHash))
+          throw new Error("The local signature check failed — the signature doesn't verify against Key " + info.signing.index + ". Nothing was submitted.");
+        userOp.signature = encTuple([{ d: concatBytes.apply(null, sigChains) }, { s: info.next.pkHash }]);
+        setLog(liSign, "done", "✓", "Signed, and self-verified against the on-chain key hash");
+        var liSubmit = addLog("Submitting through the EntryPoint…", logEl);
+        var opTuple = encTuple([
+          { s: addrBytes(userOp.sender) }, { s: uint256Bytes(userOp.nonce) },
+          { d: userOp.initCode }, { d: userOp.callData },
+          { s: userOp.accountGasLimits }, { s: uint256Bytes(userOp.preVerificationGas) },
+          { s: userOp.gasFees }, { d: userOp.paymasterAndData }, { d: userOp.signature }
+        ]);
+        var arrayTail = concatBytes(uint256Bytes(1), uint256Bytes(32), opTuple);
+        var handleData = "0x" + selector("handleOps((address,uint256,bytes,bytes,bytes32,uint256,bytes32,bytes,bytes)[],address)") +
+          bytesToHex(concatBytes(uint256Bytes(64), addrBytes(state.account), arrayTail));
+        return sendTxAndWait(ENTRY, handleData).then(function(res){
+          if (res.receipt.status !== "0x1") throw new Error("The EntryPoint submission failed on-chain (" + res.txHash + ")");
+          var tEvent = topicOf("UserOperationEvent(bytes32,address,address,uint256,bool,uint256,uint256)");
+          var ev = null;
+          (res.receipt.logs || []).forEach(function(l){ if (sameAddr(l.address, ENTRY) && l.topics[0] === tEvent) ev = l; });
+          if (ev && wordAt(ev.data, 1) === 0n)
+            throw new Error("The EntryPoint accepted the submission but the operation itself failed — a permit bound or the wallet's validation rejected it. The key may have rotated; check Security before retrying. Tx: " + res.txHash);
+          setLog(liSubmit, "done", "✓", "Executed by the EntryPoint · tx " + res.txHash.slice(0, 10) + "…");
+          return res.txHash;
+        });
+      });
+    }
+
     $("btn-send").addEventListener("click", function(){
       var op = state.reviewedOp;
       if (!op) return;
@@ -1521,52 +1837,11 @@
           });
       }
       chain.then(function(){
-        var liNonce = addLog("Reading the wallet's EntryPoint nonce…");
-        return rpc("eth_call", [{ to: ENTRY, data: callData("getNonce(address,uint192)", addrBytes(WALLET), uint256Bytes(0)) }, "latest"]).then(function(nonceHex){
-          setLog(liNonce, "done", "✓", "EntryPoint nonce " + BigInt(nonceHex).toString());
-          return BigInt(nonceHex);
-        });
-      }).then(function(epNonce){
-        var liBuild = addLog("Building the operation…");
         var callDataBytes = concatBytes(
           hexToBytes(selector("executePermittedSpend(uint256,address,address,address,uint256)")),
           uint256Bytes(permitNonce), addrBytes(WALLET), addrBytes(op.to), addrBytes(op.asset.asset), uint256Bytes(op.amount)
         );
-        var userOp = {
-          sender: WALLET, nonce: epNonce, initCode: new Uint8Array(0), callData: callDataBytes,
-          accountGasLimits: uint256Bytes((GAS.verification << 128n) | GAS.call),
-          preVerificationGas: GAS.preVerification,
-          gasFees: uint256Bytes((op.priority << 128n) | op.maxFee),
-          paymasterAndData: new Uint8Array(0), signature: new Uint8Array(0)
-        };
-        var hash = userOpHash(userOp);
-        setLog(liBuild, "done", "✓", "Operation built · hash 0x" + bytesToHex(hash).slice(0, 12) + "…");
-        var liSign = addLog("Signing with WOTS Key " + info.signing.index + " — on this device only…");
-        var sigChains = wotsSign(info.signing.sk, hash);
-        if (!wotsVerify(hash, sigChains, info.signing.pkHash))
-          throw new Error("The local signature check failed — the signature doesn't verify against Key " + info.signing.index + ". Nothing was submitted.");
-        userOp.signature = encTuple([{ d: concatBytes.apply(null, sigChains) }, { s: info.next.pkHash }]);
-        setLog(liSign, "done", "✓", "Signed, and self-verified against the on-chain key hash");
-        var liSubmit = addLog("Submitting through the EntryPoint…");
-        var opTuple = encTuple([
-          { s: addrBytes(userOp.sender) }, { s: uint256Bytes(userOp.nonce) },
-          { d: userOp.initCode }, { d: userOp.callData },
-          { s: userOp.accountGasLimits }, { s: uint256Bytes(userOp.preVerificationGas) },
-          { s: userOp.gasFees }, { d: userOp.paymasterAndData }, { d: userOp.signature }
-        ]);
-        var arrayTail = concatBytes(uint256Bytes(1), uint256Bytes(32), opTuple);
-        var handleData = "0x" + selector("handleOps((address,uint256,bytes,bytes,bytes32,uint256,bytes32,bytes,bytes)[],address)") +
-          bytesToHex(concatBytes(uint256Bytes(64), addrBytes(state.account), arrayTail));
-        return sendTxAndWait(ENTRY, handleData).then(function(res){
-          if (res.receipt.status !== "0x1") throw new Error("The EntryPoint submission failed on-chain (" + res.txHash + ")");
-          var tEvent = topicOf("UserOperationEvent(bytes32,address,address,uint256,bool,uint256,uint256)");
-          var ev = null;
-          (res.receipt.logs || []).forEach(function(l){ if (sameAddr(l.address, ENTRY) && l.topics[0] === tEvent) ev = l; });
-          if (ev && wordAt(ev.data, 1) === 0n)
-            throw new Error("The EntryPoint accepted the submission but the operation itself failed — a permit bound or the wallet's validation rejected it. The key may have rotated; check Security before retrying. Tx: " + res.txHash);
-          setLog(liSubmit, "done", "✓", "Executed by the EntryPoint · tx " + res.txHash.slice(0, 10) + "…");
-          return res.txHash;
-        });
+        return submitUserOp(callDataBytes, $("send-log"), { maxFee: op.maxFee, priority: op.priority });
       }).then(function(txHash){
         ok.innerHTML = "Payment sent under Permit #" + permitNonce + '. <a href="https://polygonscan.com/tx/' + txHash + '" target="_blank" rel="noopener">View the transaction ↗</a> Key ' + info.signing.index + " is spent — Key " + info.next.index + " is now current.";
         ok.classList.add("show");
@@ -1584,7 +1859,7 @@
     });
 
     /* ================================================================
-       Registry actions — revoke, kill switch, recovery
+       Registry actions — revoke, recovery
        ================================================================ */
     function revokePermit(nonce){
       if (!state.account){ showToast("Connect the issuer account first — Send tab, step 2"); showTab("send"); return; }
@@ -1595,22 +1870,6 @@
         loadPermits();
       }).catch(function(e){ showToast("Revoke failed: " + (e && e.message ? e.message : e)); });
     }
-    $("btn-pause").addEventListener("click", function(){
-      var err = $("pause-err"); err.classList.remove("show");
-      function fail(msg){ err.textContent = msg; err.classList.add("show"); }
-      if (state.paused) return fail("The registry is already paused.");
-      if (!state.account) return fail("Connect the issuer account first (Send tab, step 2).");
-      if (!sameAddr(state.account, ISSUER)) return fail("Only the issuer account " + shortAddr(ISSUER) + " can trip the kill switch — the connected account is " + shortAddr(state.account) + ".");
-      askConfirm("Pause the registry forever?",
-        "This is the one-way kill switch. Once it confirms, no permit can ever be issued or spent from this wallet again — there is no unpause. Funds remain in the wallet but can never move.",
-        "Pause forever", function(){
-          sendTxAndWait(REGISTRY, callData("pause()")).then(function(res){
-            if (res.receipt.status !== "0x1") throw new Error("Transaction failed on-chain");
-            showToast("Kill switch tripped — registry paused forever");
-            loadSecurity(); loadPermits();
-          }).catch(function(e){ fail("Pause failed: " + (e && e.message ? e.message : e)); });
-        });
-    });
     $("btn-recover").addEventListener("click", function(){
       var err = $("recover-err"), ok = $("recover-ok");
       err.classList.remove("show"); ok.classList.remove("show");
@@ -1706,11 +1965,819 @@
     });
 
     /* ================================================================
+       NFTs — add by contract + token ID, check ownership on-chain,
+       send under an NFT permit (registry.issueNFT, issuer-signed),
+       executed through the shared submitUserOp path.
+       Receiving needs no action here: the wallet accepts safeTransferFrom
+       (ERC721/ERC1155 receiver hooks are in the contract).
+       ================================================================ */
+    function nftKindName(k){ return k === KIND.ERC721 ? "ERC721" : "ERC1155"; }
+    function checkNFTOwnership(n){
+      if (n.kind === KIND.ERC721){
+        return rpc("eth_call", [{ to: n.contract, data: callData("ownerOf(uint256)", uint256Bytes(n.tokenId)) }, "latest"])
+          .then(function(hex){
+            var owned = sameAddr("0x" + hex.slice(-40), WALLET);
+            return { owned: owned, balance: owned ? 1n : 0n };
+          });
+      }
+      return rpc("eth_call", [{ to: n.contract, data: callData("balanceOf(address,uint256)", addrBytes(WALLET), uint256Bytes(n.tokenId)) }, "latest"])
+        .then(function(hex){
+          var bal = BigInt(hex);
+          return { owned: bal > 0n, balance: bal };
+        });
+    }
+    function nftByKey(contract, tokenId, kind){
+      for (var i = 0; i < state.nfts.length; i++){
+        var n = state.nfts[i];
+        if (sameAddr(n.contract, contract) && n.tokenId === tokenId && n.kind === kind) return n;
+      }
+      return null;
+    }
+    function selectedNFT(){
+      var v = $("f-nft-select").value;
+      if (v === "" || v === null) return null;
+      return state.nfts[Number(v)] || null;
+    }
+    function updateNftForm(){
+      var n = selectedNFT();
+      var is721 = !n || n.kind === KIND.ERC721;
+      $("nft-amount-wrap").style.display = is721 ? "none" : "block";
+      $("nft-cap-wrap").style.display = is721 ? "none" : "block";
+      invalidateNftReview();
+    }
+    function invalidateNftReview(){
+      state.reviewedNftOp = null;
+      var b = $("btn-nft-send"); if (b) b.disabled = true;
+      var r = $("nft-review"); if (r) r.classList.remove("show");
+    }
+    function renderNFTs(){
+      var box = $("nft-list");
+      var sel = $("f-nft-select");
+      var cur = sel.value;
+      if (!state.nfts.length){
+        box.innerHTML = '<div class="empty">No NFTs added yet. Add one below — it stays listed for this session.</div>';
+        sel.innerHTML = '<option value="">Add an NFT above first</option>';
+        updateNftForm();
+        return;
+      }
+      var html = "";
+      state.nfts.forEach(function(n, i){
+        var status = (typeof n.owned === "undefined") ? "Checking ownership…" :
+          (n.owned ? ("Owned by this wallet" + (n.kind === KIND.ERC1155 ? " · " + n.balance.toString() + " copies" : "")) : "Not owned by this wallet");
+        html += '<div class="trow" data-nft-row="' + i + '"><div class="ticon gen">NFT</div>' +
+          '<div class="tmain"><div class="tname">' + nftKindName(n.kind) + ' #' + n.tokenId.toString() + '</div>' +
+          '<div class="tsub">' + shortAddr(n.contract) + ' · ' + status + '</div></div>' +
+          '<div class="tbal"><button class="btn small" data-nft-send="' + i + '">Send</button></div></div>';
+      });
+      box.innerHTML = html;
+      box.querySelectorAll("[data-nft-send]").forEach(function(btn){
+        btn.addEventListener("click", function(){
+          sel.value = String(btn.getAttribute("data-nft-send"));
+          updateNftForm();
+          $("f-nft-to").focus();
+        });
+      });
+      var opts = "";
+      state.nfts.forEach(function(n, i){
+        opts += '<option value="' + i + '">' + nftKindName(n.kind) + ' #' + n.tokenId.toString() + ' · ' + shortAddr(n.contract) + (n.owned ? '' : ' · not owned') + '</option>';
+      });
+      sel.innerHTML = opts;
+      if (cur !== "" && sel.querySelector('option[value="' + cur + '"]')) sel.value = cur;
+      updateNftForm();
+      /* Refresh ownership live — the list may be stale after a send. */
+      state.nfts.forEach(function(n, i){
+        checkNFTOwnership(n).then(function(r){
+          n.owned = r.owned; n.balance = r.balance;
+          var row = box.querySelector('[data-nft-row="' + i + '"] .tsub');
+          if (row) row.textContent = shortAddr(n.contract) + ' · ' + (r.owned ? ("Owned by this wallet" + (n.kind === KIND.ERC1155 ? " · " + r.balance.toString() + " copies" : "")) : "Not owned by this wallet");
+          var opt = sel.querySelector('option[value="' + i + '"]');
+          if (opt) opt.textContent = nftKindName(n.kind) + ' #' + n.tokenId.toString() + ' · ' + shortAddr(n.contract) + (r.owned ? '' : ' · not owned');
+        }).catch(function(){ /* row keeps its last known status */ });
+      });
+    }
+    $("btn-add-nft").addEventListener("click", function(){
+      var msg = $("add-nft-msg");
+      var addr = $("in-nft-contract").value.trim();
+      var tidStr = $("in-nft-tokenid").value.trim();
+      var kind = Number($("in-nft-kind").value);
+      if (!isAddress(addr)){ msg.textContent = "Enter a valid NFT contract address (0x…)."; return; }
+      if (!/^\d+$/.test(tidStr)){ msg.textContent = "Enter a token ID (a whole number)."; return; }
+      var tokenId = BigInt(tidStr);
+      if (nftByKey(addr, tokenId, kind)){ msg.textContent = "That NFT is already listed."; return; }
+      var n = { contract: addr, tokenId: tokenId, kind: kind, owned: undefined, balance: null };
+      state.nfts.push(n);
+      msg.textContent = "Checking ownership on Polygon…";
+      renderNFTs();
+      checkNFTOwnership(n).then(function(r){
+        n.owned = r.owned; n.balance = r.balance;
+        renderNFTs();
+        msg.textContent = r.owned
+          ? (nftKindName(kind) + " #" + tokenId.toString() + " is owned by this wallet" + (kind === KIND.ERC1155 ? " (" + r.balance.toString() + " copies)" : "") + ".")
+          : (nftKindName(kind) + " #" + tokenId.toString() + " is NOT owned by this wallet — it is listed, but a send would fail until the wallet holds it.");
+        $("in-nft-contract").value = ""; $("in-nft-tokenid").value = "";
+      }).catch(function(){
+        msg.textContent = "Couldn't read that contract on Polygon — check the address and kind (ERC721 vs ERC1155) and try again.";
+        state.nfts.splice(state.nfts.indexOf(n), 1);
+        renderNFTs();
+      });
+    });
+    $("btn-refresh-nfts").addEventListener("click", renderNFTs);
+    $("f-nft-select").addEventListener("change", updateNftForm);
+    ["f-nft-to", "f-nft-amt", "f-nft-cap", "f-nft-expiry"].forEach(function(id){
+      $(id).addEventListener("input", invalidateNftReview);
+      $(id).addEventListener("change", invalidateNftReview);
+    });
+    $("btn-nft-review").addEventListener("click", function(){
+      var err = $("nft-err"); err.classList.remove("show"); $("nft-ok").classList.remove("show");
+      function fail(msg){ err.textContent = msg; err.classList.add("show"); invalidateNftReview(); }
+      var n = selectedNFT();
+      if (!n) return fail("Add an NFT above first, then pick it here.");
+      var to = $("f-nft-to").value.trim();
+      if (!isAddress(to)) return fail("Enter a valid recipient address (0x…).");
+      if (/^0x0{40}$/i.test(to)) return fail("The recipient can't be the zero address.");
+      var amount = 1n, cap = 1n;
+      if (n.kind === KIND.ERC1155){
+        amount = parseUnits($("f-nft-amt").value, 0);
+        if (amount === null || amount <= 0n) return fail("Enter a whole number of copies greater than zero.");
+        var capStr = $("f-nft-cap").value.trim();
+        cap = capStr ? parseUnits(capStr, 0) : amount;
+        if (cap === null || cap <= 0n) return fail("Enter a valid permit cap.");
+        if (cap < amount) return fail("The permit cap must be at least the amount being sent.");
+      }
+      if (state.pendingDigest && !isZeroHash(state.pendingDigest)) return fail("A previous operation is still pending on this wallet. Clear it in Security → Recovery before sending again.");
+      if (!state.keyFile) return fail("Load your secret key file first (Send tab, step 1).");
+      var info = signingKeyInfo();
+      if (!info || !info.signing) return fail("The loaded key file doesn't hold the wallet's current key — see Send tab, step 1.");
+      if (!info.next) return fail("The key file has no next key for rotation — generate one in Send tab, step 1 and download the updated file.");
+      if (!state.account) return fail("Connect the account first (Send tab, step 2).");
+      if (!sameAddr(state.account, ISSUER)) return fail("Creating an NFT permit needs the issuer account — the connected account " + shortAddr(state.account) + " isn't the issuer " + shortAddr(ISSUER) + ".");
+      var hours = parseInt($("f-nft-expiry").value, 10);
+      if (!isFinite(hours) || hours < 1 || hours > 8760) return fail("Expiry must be between 1 and 8,760 hours.");
+      var expiryTs = Math.floor(Date.now() / 1000) + hours * 3600;
+      /* Fresh on-chain ownership check — the list may be stale. */
+      checkNFTOwnership(n).then(function(r){
+        if (!r.owned) return fail("This wallet doesn't own that NFT right now — the send can't proceed.");
+        if (n.kind === KIND.ERC1155 && amount > r.balance) return fail("The wallet holds " + r.balance.toString() + " copies — the amount exceeds that.");
+        return rpc("eth_gasPrice", []).then(function(gpHex){
+          var gp = BigInt(gpHex);
+          var priority = gp / 2n; if (priority < 25000000000n) priority = 25000000000n;
+          var maxFee = gp * 2n; if (maxFee < priority * 2n) maxFee = priority * 2n;
+          var prefund = (GAS.verification + GAS.call + GAS.preVerification) * maxFee;
+          if (state.polWei !== null && state.polWei < prefund){
+            return fail("The wallet needs about " + fmtUnits(prefund, 18) + " POL available for the EntryPoint gas prefund — it currently holds " + fmtUnits(state.polWei, 18) + " POL. Top it up via Receive first.");
+          }
+          state.reviewedNftOp = { nft: n, to: to, amount: amount, cap: cap, expiryTs: expiryTs, maxFee: maxFee, priority: priority, prefund: prefund };
+          var rows = "";
+          rows += '<div class="rrow"><span>Send</span><span>' + nftKindName(n.kind) + ' #' + n.tokenId.toString() + (n.kind === KIND.ERC1155 ? ' × ' + amount.toString() : '') + '</span></div>';
+          rows += '<div class="rrow"><span>Collection</span><span class="mono">' + n.contract + '</span></div>';
+          rows += '<div class="rrow"><span>To</span><span class="mono">' + to + '</span></div>';
+          rows += '<div class="rrow"><span>New permit cap</span><span>' + cap.toString() + (n.kind === KIND.ERC721 ? ' token' : (cap === 1n ? ' copy' : ' copies')) + '</span></div>';
+          rows += '<div class="rrow"><span>Permit expires</span><span>' + new Date(expiryTs * 1000).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) + '</span></div>';
+          rows += '<div class="rrow"><span>Permit spender</span><span>This wallet</span></div>';
+          rows += '<div class="rrow"><span>Signed by</span><span>WOTS Key ' + info.signing.index + ' → rotates to Key ' + info.next.index + '</span></div>';
+          rows += '<div class="rrow"><span>Max gas prefund</span><span>' + fmtUnits(prefund, 18) + ' POL</span></div>';
+          rows += '<div class="hint">Gas is charged on actual use; any prefund excess stays as the wallet\'s EntryPoint deposit for future operations. This wallet charges no fee — the only cost is Polygon gas.</div>';
+          $("nft-review").innerHTML = rows;
+          $("nft-review").classList.add("show");
+          $("btn-nft-send").disabled = false;
+        });
+      }).catch(function(){
+        fail("Couldn't check NFT ownership or the gas price on Polygon — check your connection and review again.");
+      });
+    });
+    $("btn-nft-send").addEventListener("click", function(){
+      var op = state.reviewedNftOp;
+      if (!op) return;
+      var err = $("nft-err"), ok = $("nft-ok");
+      err.classList.remove("show"); ok.classList.remove("show");
+      $("nft-log").innerHTML = ""; $("nft-log").classList.add("show");
+      $("btn-nft-send").disabled = true; $("btn-nft-review").disabled = true;
+      var info = signingKeyInfo();
+      var n = op.nft;
+      var permitNonce = null;
+      var liIssue = addLog("Issuing the NFT permit from the issuer account…", $("nft-log"));
+      sendTxAndWait(REGISTRY, callData("issueNFT(address,address,uint8,uint256,uint256,uint64)", addrBytes(WALLET), addrBytes(n.contract), uint256Bytes(n.kind), uint256Bytes(n.tokenId), uint256Bytes(op.cap), uint256Bytes(op.expiryTs)))
+        .then(function(res){
+          if (res.receipt.status !== "0x1") throw new Error("The NFT permit issue transaction failed on-chain (" + res.txHash + ")");
+          var tIssued = topicOf("PermitNFTIssued(uint256,address,address,uint8,uint256,uint256,uint64)");
+          var found = null;
+          (res.receipt.logs || []).forEach(function(l){ if (sameAddr(l.address, REGISTRY) && l.topics[0] === tIssued) found = l; });
+          if (!found) throw new Error("The NFT permit issue confirmed but no PermitNFTIssued event was found in its receipt.");
+          permitNonce = Number(BigInt(found.topics[1]));
+          setLog(liIssue, "done", "✓", "NFT Permit #" + permitNonce + " issued · tx " + res.txHash.slice(0, 10) + "…");
+          var callDataBytes = concatBytes(
+            hexToBytes(selector("executePermittedNFTSend(uint256,address,address,address,uint256,uint256,uint8)")),
+            uint256Bytes(permitNonce), addrBytes(WALLET), addrBytes(op.to), addrBytes(n.contract), uint256Bytes(n.tokenId), uint256Bytes(op.amount), uint256Bytes(n.kind)
+          );
+          return submitUserOp(callDataBytes, $("nft-log"), { maxFee: op.maxFee, priority: op.priority });
+        }).then(function(txHash){
+          ok.innerHTML = nftKindName(n.kind) + " #" + n.tokenId.toString() + " sent under NFT Permit #" + permitNonce + '. <a href="https://polygonscan.com/tx/' + txHash + '" target="_blank" rel="noopener">View the transaction ↗</a> Key ' + info.signing.index + " is spent — Key " + info.next.index + " is now current.";
+          ok.classList.add("show");
+          state.reviewedNftOp = null;
+          $("btn-nft-review").disabled = false;
+          activityLoaded = false;
+          loadBalances(); loadSecurity(); loadPermits(); renderNFTs();
+        }).catch(function(e){
+          $("nft-log").querySelectorAll(".st.doing").forEach(function(st){ st.className = "st fail"; st.textContent = "✗"; });
+          err.textContent = "NFT send failed: " + (e && e.message ? e.message : e);
+          err.classList.add("show");
+          $("btn-nft-review").disabled = false;
+          loadSecurity(); loadPermits(); renderNFTs();
+        });
+    });
+
+    /* ================================================================
+       Swap — USDC cross-chain via Circle CCTP V2, plus POL swaps.
+       A USDC swap burns USDC on Polygon and Circle mints it on the
+       destination chain after attestation (~13-19 min, standard
+       transfer). A POL swap first trades POL for USDC on Polygon
+       through QuickSwap V2 (live getAmountsOut quote, slippage floor),
+       then either keeps the USDC here or burns it through CCTP in the
+       same atomic call. The mint is completed off-chain; this wallet
+       never holds the destination output. Every swap runs under an
+       ordinary fungible permit (bound to USDC or to POL) and the
+       shared submitUserOp path — no second signing flow.
+       ================================================================ */
+    var B58_ALPHABET = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
+    function base58Decode(s){
+      s = String(s || "").trim();
+      if (!s) return null;
+      var bytes = [0];
+      for (var i = 0; i < s.length; i++){
+        var c = B58_ALPHABET.indexOf(s[i]);
+        if (c < 0) return null;
+        var carry = c;
+        for (var j = bytes.length - 1; j >= 0; j--){ carry += 58 * bytes[j]; bytes[j] = carry & 0xff; carry >>= 8; }
+        while (carry > 0){ bytes.unshift(carry & 0xff); carry >>= 8; }
+      }
+      var leading = 0;
+      while (leading < s.length && s[leading] === "1") leading++;
+      /* The converted value has no leading zero bytes (value 0 converts to
+         none at all) — strip them so an all-"1" address is exactly the
+         leading-zero count, not one byte longer. */
+      while (bytes.length && bytes[0] === 0) bytes.shift();
+      var out = new Uint8Array(leading + bytes.length);
+      out.set(bytes, leading);
+      return out;
+    }
+    /* Mint recipient as 32 bytes: an EVM address left-padded (like
+       addrBytes), or a decoded 32-byte Solana address. Null = invalid. */
+    function mintRecipientBytes(domainId, recipient){
+      if (domainId === 5){
+        var b = base58Decode(recipient);
+        return (b && b.length === 32) ? b : null;
+      }
+      if (!isAddress(recipient)) return null;
+      return addrBytes(recipient);
+    }
+    /* ---------- POL swaps: live QuickSwap quote + slippage ---------- */
+    /* Read the expected USDC out for a POL amount from the QuickSwap V2
+       router's getAmountsOut (a read-only eth_call over the app's
+       existing RPC path), path [WPOL, USDC]. Returns the USDC amount
+       (6 decimals) as a BigInt. The call is hand-encoded: amountIn,
+       then the offset to the path array, then the array length and its
+       two addresses — encTuple is for `bytes` fields, not arrays. */
+    function fetchPolQuote(polWei){
+      var data = "0x" + selector("getAmountsOut(uint256,address[])") +
+        bytesToHex(concatBytes(
+          uint256Bytes(polWei), uint256Bytes(64),
+          uint256Bytes(2), addrBytes(WPOL), addrBytes(USDC)
+        ));
+      return rpc("eth_call", [{ to: QUICKSWAP_ROUTER, data: data }, "latest"]).then(function(res){
+        /* getAmountsOut returns a uint256[] of exactly two amounts, ABI-encoded
+           as four 256-bit words (offset, length, amounts[0], amounts[1]).
+           Anything shorter, longer, or malformed is not a quote — and a zero
+           quote is not a rate either. Both fail here, so the caller shows its
+           plain failure message and the swap stays blocked, never "about 0 USDC". */
+        var h = String(res || "").replace(/^0x/, "");
+        if (h.length !== 256 || !/^[0-9a-fA-F]+$/.test(h)) throw new Error("bad quote");
+        if (wordAt(res, 0) !== 32n || wordAt(res, 1) !== 2n) throw new Error("bad quote");
+        var out = wordAt(res, 3); /* amounts[1]: the USDC out */
+        if (out <= 0n) throw new Error("zero quote");
+        return out;
+      });
+    }
+    /* Slippage in basis points: 0.5% = 50, 1% = 100, custom 0.01–50%.
+       Null = the picker holds something invalid. */
+    function slippageBps(){
+      var sel = $("f-swap-slippage");
+      if (!sel) return 100;
+      if (sel.value === "custom"){
+        var raw = $("f-swap-slippage-custom").value.trim();
+        if (!/^\d+(\.\d{1,2})?$/.test(raw)) return null;
+        var bps = Math.round(parseFloat(raw) * 100);
+        if (!(bps > 0) || bps > 5000) return null;
+        return bps;
+      }
+      return Number(sel.value);
+    }
+    function computeMinUsdcOut(quote, bps){
+      return (BigInt(quote) * (10000n - BigInt(bps))) / 10000n;
+    }
+    function slippageLabel(bps){ return (bps / 100) + "%"; }
+    function polSwapMode(){ var m = $("f-swap-mode"); return m ? m.value : "usdc"; }
+    function toggleSwapModeFields(){
+      var mode = polSwapMode();
+      var isPol = mode === "pol-usdc" || mode === "pol-cross";
+      var isCross = mode !== "pol-usdc";
+      $("swap-dest-fields").style.display = isCross ? "block" : "none";
+      $("swap-pol-fields").style.display = isPol ? "block" : "none";
+      $("f-swap-amt-label").textContent = isPol ? "Amount (POL)" : "Amount (USDC)";
+      $("f-swap-cap-label").textContent = isPol ? "Permit cap (maximum POL this permit can ever swap)" : "Permit cap (maximum USDC this permit can ever swap)";
+      $("swap-permit-hint").textContent = isPol ?
+        "The permit names this wallet as its spender and is bound to POL on first use. It can be revoked at any time from the Permits tab. The issuer account signs the issue transaction; your WOTS key signs the swap itself." :
+        "The permit names this wallet as its spender and is bound to USDC on first use. It can be revoked at any time from the Permits tab. The issuer account signs the issue transaction; your WOTS key signs the swap itself.";
+      var blurb = $("swap-mode-blurb");
+      if (mode === "pol-usdc") blurb.innerHTML = "Your POL is traded for USDC on Polygon through QuickSwap, at the live rate shown when you review. The USDC stays in this wallet — nothing leaves Polygon.";
+      else if (mode === "pol-cross") blurb.innerHTML = "Your POL is traded for USDC on Polygon through QuickSwap, then that USDC is <b>burned</b> and <b>minted on the destination chain</b> to the address you give, after Circle attests the burn — about <b>13–19 minutes</b> for a standard transfer. Both legs run in one atomic call: if either fails, everything reverts and no USDC is left stuck in between. The mint is completed off-chain, and this wallet never holds the destination output.";
+      else blurb.innerHTML = "Your USDC is <b>burned on Polygon</b> and <b>minted on the destination chain</b> to the address you give, after Circle attests the burn — about <b>13–19 minutes</b> for a standard transfer. The mint is completed off-chain, and this wallet never holds the destination output: it never receives or custodies anything on any other chain.";
+      syncSwapPermitSelect();
+      invalidateSwapReview();
+    }
+    function renderSwapTab(){
+      if (state.usdcRaw !== null) $("swap-usdc-bal").textContent = fmtUnits(state.usdcRaw, 6) + " USDC";
+      else $("swap-usdc-bal").textContent = "—";
+      if (state.polWei !== null) $("swap-pol-bal").textContent = fmtUnits(state.polWei, 18) + " POL";
+      else $("swap-pol-bal").textContent = "—";
+      syncSwapPermitSelect();
+    }
+    function syncSwapPermitSelect(){
+      var sel = $("f-swap-permit-mode");
+      if (!sel) return;
+      var current = sel.value;
+      /* POL modes offer fungible permits bound to POL (or unbound); the
+         USDC mode offers fungible permits bound to USDC (or unbound).
+         NFT permits are never offered — the swap entry points reject them. */
+      var isPol = polSwapMode() === "pol-usdc" || polSwapMode() === "pol-cross";
+      var asset = isPol ? NATIVE_POL : USDC;
+      var html = '<option value="new">Create a new ' + (isPol ? "POL" : "USDC") + ' permit for this swap</option>';
+      state.permits.forEach(function(p){
+        var st = permitStatus(p);
+        if (st.label !== "Active") return;
+        if (p.kind !== KIND.Fungible) return;
+        if (p.boundAsset && !/^0x0{40}$/i.test(p.boundAsset) && !sameAddr(p.boundAsset, asset)) return; /* bound to another asset */
+        var expDate = new Date(Number(p.expiry) * 1000).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+        html += '<option value="existing:' + p.nonce + '">Permit #' + p.nonce + ' — ' + fmtPermitAmount(p.remaining, p) + ' left · expires ' + expDate + '</option>';
+      });
+      sel.innerHTML = html;
+      if (current && sel.querySelector('option[value="' + current + '"]')) sel.value = current;
+      toggleSwapPermitFields();
+    }
+    function toggleSwapPermitFields(){
+      $("swap-new-permit-fields").style.display = $("f-swap-permit-mode").value === "new" ? "block" : "none";
+      invalidateSwapReview();
+    }
+    function invalidateSwapReview(){
+      state.reviewedSwapOp = null;
+      var b = $("btn-swap-send"); if (b) b.disabled = true;
+      var r = $("swap-review"); if (r) r.classList.remove("show");
+    }
+    $("f-swap-permit-mode").addEventListener("change", toggleSwapPermitFields);
+    $("f-swap-dest").addEventListener("change", function(){
+      var isSol = Number($("f-swap-dest").value) === 5;
+      $("f-swap-to-label").textContent = isSol ? "Destination recipient address (Solana, base58)" : "Destination recipient address (0x…)";
+      $("f-swap-to").placeholder = isSol ? "Solana address" : "0x…";
+      invalidateSwapReview();
+    });
+    ["f-swap-to", "f-swap-amt", "f-swap-cap", "f-swap-expiry"].forEach(function(id){
+      $(id).addEventListener("input", invalidateSwapReview);
+      $(id).addEventListener("change", invalidateSwapReview);
+    });
+    $("f-swap-mode").addEventListener("change", toggleSwapModeFields);
+    $("f-swap-slippage").addEventListener("change", function(){
+      $("swap-slippage-custom-wrap").style.display = $("f-swap-slippage").value === "custom" ? "block" : "none";
+      invalidateSwapReview();
+    });
+    $("f-swap-slippage-custom").addEventListener("input", invalidateSwapReview);
+    $("btn-swap-quote").addEventListener("click", function(){
+      var qEl = $("swap-quote"), err = $("swap-err");
+      err.classList.remove("show");
+      var amount = parseUnits($("f-swap-amt").value, 18);
+      if (amount === null || amount <= 0n){ qEl.textContent = "Enter a POL amount greater than zero first."; return; }
+      qEl.textContent = "Reading the live rate from QuickSwap…";
+      fetchPolQuote(amount).then(function(out){
+        qEl.textContent = fmtUnits(amount, 18) + " POL → about " + fmtUnits(out, 6) + " USDC at the live QuickSwap rate (before slippage). The rate can move before you sign — review re-reads it fresh.";
+      }).catch(function(){
+        qEl.textContent = "Couldn't read the live rate from QuickSwap — check your connection and try again.";
+      });
+    });
+    $("btn-swap-review").addEventListener("click", function(){
+      var err = $("swap-err"); err.classList.remove("show"); $("swap-ok").classList.remove("show");
+      function fail(msg){ err.textContent = msg; err.classList.add("show"); invalidateSwapReview(); }
+      var swapMode = polSwapMode();
+      var isPol = swapMode === "pol-usdc" || swapMode === "pol-cross";
+      var isCross = swapMode !== "pol-usdc";
+      var domainId = null, domain = null, to = null, mintRecipient = null;
+      if (isCross){
+        domainId = Number($("f-swap-dest").value);
+        domain = cctpDomainById(domainId);
+        if (!domain) return fail("Pick a destination chain.");
+        to = $("f-swap-to").value.trim();
+        mintRecipient = mintRecipientBytes(domainId, to);
+        if (!mintRecipient) return fail(domainId === 5 ? "Enter a valid Solana address (base58, 32 bytes)." : "Enter a valid destination address (0x…).");
+      }
+      var decimals = isPol ? 18 : 6;
+      var assetName = isPol ? "POL" : "USDC";
+      var amount = parseUnits($("f-swap-amt").value, decimals);
+      if (amount === null || amount <= 0n) return fail("Enter a " + assetName + " amount greater than zero, with at most " + decimals + " decimal places.");
+      if (state.pendingDigest && !isZeroHash(state.pendingDigest)) return fail("A previous operation is still pending on this wallet. Clear it in Security → Recovery before swapping again.");
+      if (!state.keyFile) return fail("Load your secret key file first (Send tab, step 1).");
+      var info = signingKeyInfo();
+      if (!info || !info.signing) return fail("The loaded key file doesn't hold the wallet's current key — see Send tab, step 1.");
+      if (!info.next) return fail("The key file has no next key for rotation — generate one in Send tab, step 1 and download the updated file.");
+      if (!state.account) return fail("Connect the account first (Send tab, step 2).");
+      var permitMode = $("f-swap-permit-mode").value;
+      var permitNonce = null, cap = null, expiryTs = null, permit = null;
+      if (permitMode === "new"){
+        if (!sameAddr(state.account, ISSUER)) return fail("Creating a permit needs the issuer account — the connected account " + shortAddr(state.account) + " isn't the issuer " + shortAddr(ISSUER) + ".");
+        var capStr = $("f-swap-cap").value.trim();
+        cap = capStr ? parseUnits(capStr, decimals) : amount;
+        if (cap === null || cap <= 0n) return fail("Enter a valid permit cap.");
+        if (cap < amount) return fail("The permit cap must be at least the swap amount.");
+        var hours = parseInt($("f-swap-expiry").value, 10);
+        if (!isFinite(hours) || hours < 1 || hours > 8760) return fail("Expiry must be between 1 and 8,760 hours.");
+        expiryTs = Math.floor(Date.now() / 1000) + hours * 3600;
+      } else {
+        permitNonce = Number(permitMode.split(":")[1]);
+        state.permits.forEach(function(p){ if (p.nonce === permitNonce) permit = p; });
+        if (!permit) return fail("That permit couldn't be found — refresh the Permits tab.");
+        if (permit.kind !== KIND.Fungible) return fail("Permit #" + permitNonce + " is an NFT permit — it can't swap " + assetName + ".");
+        var boundAsset = isPol ? NATIVE_POL : USDC;
+        if (permit.boundAsset && !/^0x0{40}$/i.test(permit.boundAsset) && !sameAddr(permit.boundAsset, boundAsset)) return fail("Permit #" + permitNonce + " is bound to another asset — it can't swap " + assetName + ".");
+        if (amount > permit.remaining) return fail("Amount exceeds Permit #" + permitNonce + "'s remaining cap of " + fmtPermitAmount(permit.remaining, permit) + ".");
+      }
+      if (isPol){
+        if (state.polWei !== null && amount > state.polWei)
+          return fail("Insufficient POL balance — the wallet holds " + fmtUnits(state.polWei, 18) + " POL.");
+      } else if (state.usdcRaw !== null && amount > state.usdcRaw){
+        return fail("Insufficient USDC balance — the wallet holds " + fmtUnits(state.usdcRaw, 6) + " USDC.");
+      }
+      var bps = null;
+      if (isPol){
+        bps = slippageBps();
+        if (bps === null) return fail("Pick a slippage of 0.5%, 1%, or a custom value between 0.01% and 50%.");
+      }
+      /* POL modes: read the live QuickSwap quote fresh, then the gas price.
+         The USDC mode skips the quote and goes straight to the gas price. */
+      var quoteP = isPol ? fetchPolQuote(amount) : Promise.resolve(null);
+      quoteP.then(function(quote){
+        var minUsdcOut = null;
+        if (isPol){
+          if (quote === null || quote === 0n) return fail("QuickSwap quoted zero USDC for this amount — enter a larger POL amount.");
+          minUsdcOut = computeMinUsdcOut(quote, bps);
+          if (minUsdcOut <= 0n) return fail("After " + slippageLabel(bps) + " slippage the minimum USDC out would be zero — enter a larger amount or lower the slippage.");
+        }
+        rpc("eth_gasPrice", []).then(function(gpHex){
+          var gp = BigInt(gpHex);
+          var priority = gp / 2n; if (priority < 25000000000n) priority = 25000000000n;
+          var maxFee = gp * 2n; if (maxFee < priority * 2n) maxFee = priority * 2n;
+          var prefund = (GAS.verification + GAS.call + GAS.preVerification) * maxFee;
+          if (state.polWei !== null && state.polWei < prefund + (isPol ? amount : 0n)){
+            return fail("The wallet needs about " + fmtUnits(prefund, 18) + " POL available for the EntryPoint gas prefund" + (isPol ? " plus the " + fmtUnits(amount, 18) + " POL being swapped" : "") + " — it currently holds " + fmtUnits(state.polWei, 18) + " POL. Top it up via Receive first.");
+          }
+          state.reviewedSwapOp = { swapMode: swapMode, domain: domain, domainId: domainId, to: to, mintRecipient: mintRecipient, amount: amount, quote: quote, minUsdcOut: minUsdcOut, slippageBps: bps, permitMode: permitMode, permitNonce: permitNonce, cap: cap, expiryTs: expiryTs, maxFee: maxFee, priority: priority, prefund: prefund };
+          var rows = "";
+          if (isPol){
+            rows += '<div class="rrow"><span>Swap</span><span>' + fmtUnits(amount, 18) + " POL → USDC</span></div>";
+            rows += '<div class="rrow"><span>Live rate</span><span>About ' + fmtUnits(quote, 6) + " USDC (QuickSwap, just now)</span></div>";
+            rows += '<div class="rrow"><span>Minimum USDC out</span><span>' + fmtUnits(minUsdcOut, 6) + " USDC · after " + slippageLabel(bps) + " slippage</span></div>";
+            if (swapMode === "pol-usdc") rows += '<div class="rrow"><span>To</span><span>This wallet · stays on Polygon</span></div>';
+            else rows += '<div class="rrow"><span>Then</span><span>Burned on Polygon · minted on ' + domain.name + ' to <span class="mono">' + to + "</span></span></div>";
+          } else {
+            rows += '<div class="rrow"><span>Swap</span><span>' + fmtUnits(amount, 6) + " USDC</span></div>";
+            rows += '<div class="rrow"><span>From</span><span>Polygon · burned</span></div>';
+            rows += '<div class="rrow"><span>To</span><span>' + domain.name + ' · minted to <span class="mono">' + to + "</span></span></div>";
+          }
+          if (permitMode === "new"){
+            rows += '<div class="rrow"><span>New permit cap</span><span>' + fmtUnits(cap, decimals) + " " + assetName + "</span></div>";
+            rows += '<div class="rrow"><span>Permit expires</span><span>' + new Date(expiryTs * 1000).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) + "</span></div>";
+            rows += '<div class="rrow"><span>Permit spender</span><span>This wallet</span></div>';
+          } else {
+            rows += '<div class="rrow"><span>Under</span><span>Permit #' + permitNonce + " · " + fmtPermitAmount(permit.remaining, permit) + " remaining</span></div>";
+          }
+          rows += '<div class="rrow"><span>Signed by</span><span>WOTS Key ' + info.signing.index + " → rotates to Key " + info.next.index + "</span></div>";
+          rows += '<div class="rrow"><span>Max gas prefund</span><span>' + fmtUnits(prefund, 18) + " POL</span></div>";
+          if (swapMode === "pol-usdc"){
+            rows += '<div class="hint">The POL is traded for USDC on Polygon through QuickSwap at the rate above. The swap reverts on-chain if the market moves past your minimum — you never receive less USDC than the minimum shown. The USDC stays in this wallet. This wallet charges no fee — the only cost is Polygon gas.</div>';
+          } else if (swapMode === "pol-cross"){
+            rows += '<div class="hint">The POL is traded for USDC on Polygon, then that USDC is burned and minted on ' + domain.name + " after Circle attests the burn (about 13–19 minutes). Both legs run in one atomic call — if either fails, everything reverts and no USDC is left stuck in between. The mint is completed off-chain — this wallet never holds the destination USDC. This wallet charges no fee — the only cost is Polygon gas.</div>";
+          } else {
+            rows += '<div class="hint">After the burn, Circle attests it (about 13–19 minutes) and the USDC is minted on ' + domain.name + " to the address above. The mint is completed off-chain — this wallet never holds the destination USDC. This wallet charges no fee — the only cost is Polygon gas.</div>";
+          }
+          $("swap-review").innerHTML = rows;
+          $("swap-review").classList.add("show");
+          $("btn-swap-send").disabled = false;
+        }).catch(function(){ fail("Couldn't read the current Polygon gas price — check your connection and review again."); });
+      }).catch(function(){ fail("Couldn't read the live swap rate from QuickSwap — check your connection and review again."); });
+    });
+    $("btn-swap-send").addEventListener("click", function(){
+      var op = state.reviewedSwapOp;
+      if (!op) return;
+      var err = $("swap-err"), ok = $("swap-ok");
+      err.classList.remove("show"); ok.classList.remove("show");
+      $("swap-log").innerHTML = ""; $("swap-log").classList.add("show");
+      $("btn-swap-send").disabled = true; $("btn-swap-review").disabled = true;
+      var info = signingKeyInfo();
+      var permitNonce = op.permitNonce;
+      var isPol = op.swapMode === "pol-usdc" || op.swapMode === "pol-cross";
+      var chain = Promise.resolve();
+      if (op.permitMode === "new"){
+        var liIssue = addLog("Issuing the " + (isPol ? "POL" : "USDC") + " permit from the issuer account…", $("swap-log"));
+        chain = sendTxAndWait(REGISTRY, callData("issue(address,uint256,uint64)", addrBytes(WALLET), uint256Bytes(op.cap), uint256Bytes(op.expiryTs)))
+          .then(function(res){
+            if (res.receipt.status !== "0x1") throw new Error("The permit issue transaction failed on-chain (" + res.txHash + ")");
+            var tIssued = topicOf("PermitIssued(uint256,address,uint256,uint64)");
+            var found = null;
+            (res.receipt.logs || []).forEach(function(l){ if (sameAddr(l.address, REGISTRY) && l.topics[0] === tIssued) found = l; });
+            if (!found) throw new Error("The permit issue confirmed but no PermitIssued event was found in its receipt.");
+            permitNonce = Number(BigInt(found.topics[1]));
+            setLog(liIssue, "done", "✓", "Permit #" + permitNonce + " issued · tx " + res.txHash.slice(0, 10) + "…");
+          });
+      }
+      chain.then(function(){
+        var callDataBytes;
+        if (op.swapMode === "pol-usdc"){
+          callDataBytes = concatBytes(
+            hexToBytes(selector("executePermittedPolToUsdcSwap(uint256,address,uint256,uint256)")),
+            uint256Bytes(permitNonce), addrBytes(WALLET), uint256Bytes(op.amount), uint256Bytes(op.minUsdcOut)
+          );
+        } else if (op.swapMode === "pol-cross"){
+          callDataBytes = concatBytes(
+            hexToBytes(selector("executePermittedPolSwap(uint256,address,uint32,bytes32,uint256,uint256)")),
+            uint256Bytes(permitNonce), addrBytes(WALLET), uint256Bytes(op.domainId), op.mintRecipient, uint256Bytes(op.amount), uint256Bytes(op.minUsdcOut)
+          );
+        } else {
+          callDataBytes = concatBytes(
+            hexToBytes(selector("executePermittedSwap(uint256,address,uint32,bytes32,uint256)")),
+            uint256Bytes(permitNonce), addrBytes(WALLET), uint256Bytes(op.domainId), op.mintRecipient, uint256Bytes(op.amount)
+          );
+        }
+        return submitUserOp(callDataBytes, $("swap-log"), { maxFee: op.maxFee, priority: op.priority });
+      }).then(function(txHash){
+        /* Read the receipt back: a POL→USDC swap reports the USDC actually
+           received (PolToUsdcSwapped); a cross-chain burn reports the CCTP
+           nonce (CrossChainSwapInitiated), as the USDC flow does. */
+        return rpc("eth_getTransactionReceipt", [txHash]).then(function(rec){
+          var out = { txHash: txHash, usdcOut: null, usdcBurned: null, cctpNonce: null };
+          var tPol = topicOf("PolToUsdcSwapped(uint256,uint256,uint256)");
+          var tSwap = topicOf("CrossChainSwapInitiated(uint32,bytes32,uint256,uint64)");
+          (rec && rec.logs || []).forEach(function(l){
+            if (!sameAddr(l.address, WALLET)) return;
+            if (l.topics[0] === tPol) out.usdcOut = wordAt(l.data, 1);
+            if (l.topics[0] === tSwap){ out.usdcBurned = wordAt(l.data, 0); out.cctpNonce = wordAt(l.data, 1); }
+          });
+          return out;
+        }, function(){ return { txHash: txHash, usdcOut: null, usdcBurned: null, cctpNonce: null }; });
+      }).then(function(done){
+        if (op.swapMode === "pol-usdc"){
+          ok.innerHTML = "Swapped " + fmtUnits(op.amount, 18) + " POL for " + (done.usdcOut !== null ? fmtUnits(done.usdcOut, 6) : "about " + fmtUnits(op.quote, 6)) + " USDC under Permit #" + permitNonce + " — the USDC stays in this wallet on Polygon." +
+            ' <a href="https://polygonscan.com/tx/' + done.txHash + '" target="_blank" rel="noopener">View the transaction ↗</a>' +
+            " Key " + info.signing.index + " is spent — Key " + info.next.index + " is now current.";
+        } else if (op.swapMode === "pol-cross"){
+          var destLink = op.domain.explorer + "/address/" + op.to;
+          ok.innerHTML = "Swapped " + fmtUnits(op.amount, 18) + " POL for " + (done.usdcBurned !== null ? fmtUnits(done.usdcBurned, 6) : "about " + fmtUnits(op.quote, 6)) + " USDC on Polygon, then burned it under Permit #" + permitNonce + " — Circle attests the burn (about 13–19 minutes), then the USDC is minted on " + op.domain.name + ' to <span class="mono">' + op.to + "</span>." +
+            (done.cctpNonce !== null ? " CCTP nonce " + done.cctpNonce.toString() + "." : "") +
+            ' <a href="https://polygonscan.com/tx/' + done.txHash + '" target="_blank" rel="noopener">Burn transaction ↗</a> · <a href="' + destLink + '" target="_blank" rel="noopener">Destination address ↗</a>' +
+            " Key " + info.signing.index + " is spent — Key " + info.next.index + " is now current.";
+        } else {
+          var destLink2 = op.domain.explorer + "/address/" + op.to;
+          ok.innerHTML = fmtUnits(op.amount, 6) + " USDC burned on Polygon under Permit #" + permitNonce + " — Circle attests the burn (about 13–19 minutes), then the USDC is minted on " + op.domain.name + ' to <span class="mono">' + op.to + "</span>." +
+            (done.cctpNonce !== null ? " CCTP nonce " + done.cctpNonce.toString() + "." : "") +
+            ' <a href="https://polygonscan.com/tx/' + done.txHash + '" target="_blank" rel="noopener">Burn transaction ↗</a> · <a href="' + destLink2 + '" target="_blank" rel="noopener">Destination address ↗</a>' +
+            " Key " + info.signing.index + " is spent — Key " + info.next.index + " is now current.";
+        }
+        ok.classList.add("show");
+        state.reviewedSwapOp = null;
+        $("btn-swap-review").disabled = false;
+        activityLoaded = false;
+        loadBalances(); loadSecurity(); loadPermits();
+      }).catch(function(e){
+        $("swap-log").querySelectorAll(".st.doing").forEach(function(st){ st.className = "st fail"; st.textContent = "✗"; });
+        err.textContent = "Swap failed: " + (e && e.message ? e.message : e);
+        err.classList.add("show");
+        $("btn-swap-review").disabled = false;
+        loadSecurity(); loadPermits();
+      });
+    });
+
+    /* ================================================================
        Init — live reads on open
        ================================================================ */
-    loadBalances();
-    loadSecurity();
-    loadPermits();
+    /* ================================================================
+       v2 — Landing: Create / Open. No wallet is shown by default.
+       ================================================================ */
+    var SAVED_KEY = "stork-wallet-v2";
+    var createKeys = null;      /* {key0, key1, recoverySecret, recoveryKeyHash} */
+    var createDownloaded = false;
+    var createFeeWei = 0n;
+    var createPred = { wallet: null, registry: null };
+    var createAccountAddr = null;
+    var WALLET_CREATED_TOPIC = topicOf("WalletCreated(address,address,address,bytes32)");
+
+    function factoryLive(){ return isAddress(FACTORY_ADDRESS) && FACTORY_ADDRESS !== "0x0000000000000000000000000000000000000000"; }
+    function fmtPolWei(w){
+      w = BigInt(w);
+      if (w === 0n) return "0 POL (free — gas only)";
+      return fmtUnits(w, 18) + " POL";
+    }
+    function setActiveWallet(wallet, registry, save){
+      WALLET = wallet; REGISTRY = registry; ISSUER = null;
+      state.keyFile = null; state.account = createAccountAddr || state.account;
+      state.wotsIndex = null; state.curPkHash = null; state.recoveryKeyHash = null;
+      state.pendingDigest = null; state.issuer = null; state.permits = [];
+      state.nfts = []; state.reviewedNftOp = null; state.reviewedSwapOp = null;
+      qrMade = false;
+      $("hdr-addr-short").textContent = shortAddr(WALLET);
+      $("btn-copy-wallet").setAttribute("data-copy", WALLET);
+      $("link-scan-wallet").href = "https://polygonscan.com/address/" + WALLET;
+      $("link-scan-activity").href = "https://polygonscan.com/address/" + WALLET;
+      $("receive-fulladdr").textContent = WALLET;
+      $("btn-copy-receive").setAttribute("data-copy", WALLET);
+      $("sec-addr-wallet").textContent = WALLET;
+      $("sec-addr-registry").textContent = REGISTRY;
+      if (save){ try { localStorage.setItem(SAVED_KEY, JSON.stringify({ wallet: WALLET, registry: REGISTRY })); } catch (e) {} }
+      $("landing-view").style.display = "none";
+      $("wallet-view").hidden = false;
+      loadBalances(); loadSecurity(); loadPermits();
+      updateKeyStatus();
+    }
+    function showLanding(which){
+      $("landing-view").style.display = "";
+      $("wallet-view").hidden = true;
+      $("create-view").classList.toggle("hidden", which !== "create");
+      $("open-view").classList.toggle("hidden", which !== "open");
+    }
+    $("btn-go-create").addEventListener("click", function(){ showLanding("create"); });
+    $("btn-go-open").addEventListener("click", function(){ showLanding("open"); });
+
+    /* ---------- Create: step 1 — keys (same WOTS+ math as the deploy helper) ---------- */
+    function createKeyEntry(seed, index){
+      var kp = wotsKeypairFromSeed(seed);
+      return { index: index, seed: seed, sk: kp.sk, pkHash: kp.pkHash };
+    }
+    $("btn-create-gen").addEventListener("click", function(){
+      var k0 = createKeyEntry(randomSeed(), 0);
+      var k1 = createKeyEntry(randomSeed(), 1);
+      var rec = randomSeed();
+      var recHash = keccak256(rec);
+      /* Self-check: sign a test hash with Key 0 and verify it with the exact
+         math WOTSVerifier.sol runs on-chain. Must pass before deploying. */
+      var testMsg = keccak256(utf8("stork-wallet-self-check"));
+      var ok = wotsVerify(testMsg, wotsSign(k0.sk, testMsg), k0.pkHash);
+      createKeys = { key0: k0, key1: k1, recoverySecret: rec, recoveryKeyHash: recHash };
+      createDownloaded = false;
+      $("create-keys-out").classList.remove("hidden");
+      $("create-pkhash").textContent = "0x" + bytesToHex(k0.pkHash);
+      $("create-next-pkhash").textContent = "0x" + bytesToHex(k1.pkHash);
+      $("create-recovery-hash").textContent = "0x" + bytesToHex(recHash);
+      var chip = $("create-selfcheck");
+      chip.className = ok ? "chip ok" : "chip bad";
+      chip.textContent = ok ? "Self-check passed" : "Self-check FAILED — do not deploy";
+      $("btn-create-download").disabled = !ok;
+      $("create-dl-note").textContent = ok ? "Download the file before deploying — without it the wallet cannot sign." : "Key generation failed its self-check.";
+      $("btn-create-deploy").disabled = true;
+    });
+
+    /* ---------- Create: step 2 — download the key file ---------- */
+    function keyEntryForFile(k){
+      var o = { seed: "0x" + bytesToHex(k.seed) };
+      k.sk.forEach(function(node, i){ o["sk" + i] = "0x" + bytesToHex(node); });
+      o.pkHash = "0x" + bytesToHex(k.pkHash);
+      return o;
+    }
+    $("btn-create-download").addEventListener("click", function(){
+      if (!createKeys) return;
+      var out = keyEntryForFile(createKeys.key0);
+      out.warning = "SECRET KEY MATERIAL - NEVER COMMIT, NEVER SHARE, BACK UP OFFLINE";
+      out.recoverySecret = "0x" + bytesToHex(createKeys.recoverySecret);
+      out.recoveryKeyHash = "0x" + bytesToHex(createKeys.recoveryKeyHash);
+      var nk = keyEntryForFile(createKeys.key1); nk.keyIndex = 1;
+      out.nextKeys = [nk];
+      var blob = new Blob([JSON.stringify(out, null, 2)], { type: "application/json" });
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(blob); a.download = "wots-key-0.json";
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
+      createDownloaded = true;
+      $("create-dl-note").textContent = "Downloaded — back it up offline now.";
+      if (createAccountAddr && factoryLive()) $("btn-create-deploy").disabled = false;
+      showToast("Key file downloaded — it never leaves this device");
+    });
+
+    /* ---------- Create: step 3 — connect + deploy via the factory ---------- */
+    $("btn-create-connect").addEventListener("click", function(){
+      var err = $("create-err"); err.classList.remove("show");
+      if (!factoryLive()){ err.textContent = "The factory is not live yet — the Office has not deployed it. You can still open an existing wallet below."; err.classList.add("show"); return; }
+      if (typeof window.ethereum === "undefined"){ err.textContent = "No browser wallet found — open this page in a browser with MetaMask installed."; err.classList.add("show"); return; }
+      window.ethereum.request({ method: "eth_requestAccounts" }).then(function(accounts){
+        if (!accounts || !accounts.length) throw new Error("no account");
+        createAccountAddr = accounts[0];
+        return window.ethereum.request({ method: "eth_chainId" });
+      }).then(function(chainId){
+        if (parseInt(chainId, 16) !== CHAIN_ID) throw new Error("Switch MetaMask to Polygon (chain 137) and connect again.");
+        $("create-account").textContent = "Connected: " + shortAddr(createAccountAddr);
+        return rpc("eth_call", [{ to: FACTORY_ADDRESS, data: callData("creationFee()") }, "latest"]);
+      }).then(function(feeHex){
+        createFeeWei = BigInt(feeHex);
+        $("create-fee").textContent = fmtPolWei(createFeeWei) + (createFeeWei === 0n ? " — creation itself is free" : " to the Office");
+        return rpc("eth_call", [{ to: FACTORY_ADDRESS, data: callData("predictNextWalletAddress()") }, "latest"]);
+      }).then(function(wHex){
+        createPred.wallet = "0x" + wHex.slice(-40);
+        return rpc("eth_call", [{ to: FACTORY_ADDRESS, data: callData("predictNextRegistryAddress()") }, "latest"]);
+      }).then(function(rHex){
+        createPred.registry = "0x" + rHex.slice(-40);
+        $("create-pred-wallet").textContent = createPred.wallet;
+        $("create-pred-registry").textContent = createPred.registry;
+        $("create-deploy-info").classList.remove("hidden");
+        $("btn-create-deploy").disabled = !(createKeys && createDownloaded);
+        if (!createDownloaded) $("create-dl-note").textContent = "Download the key file first — deploy stays locked until you have.";
+      }).catch(function(e){
+        err.textContent = "Couldn't connect: " + (e && e.message ? e.message : e);
+        err.classList.add("show");
+      });
+    });
+    $("btn-create-deploy").addEventListener("click", function(){
+      var err = $("create-err"); err.classList.remove("show");
+      if (!createKeys) return;
+      if (!createDownloaded){ err.textContent = "Download the key file first — without it the wallet cannot sign."; err.classList.add("show"); return; }
+      if (!createAccountAddr){ err.textContent = "Connect MetaMask first."; err.classList.add("show"); return; }
+      var btn = $("btn-create-deploy"); btn.disabled = true; btn.textContent = "Deploying…";
+      var data = callData("createWallet(bytes32,bytes32)", createKeys.key0.pkHash, createKeys.recoveryKeyHash);
+      window.ethereum.request({ method: "eth_sendTransaction", params: [{
+        from: createAccountAddr, to: FACTORY_ADDRESS,
+        value: "0x" + bytesToHex(uint256Bytes(createFeeWei)), data: data
+      }] }).then(function(txHash){
+        return waitReceipt(txHash).then(function(rec){ return { txHash: txHash, receipt: rec }; });
+      }).then(function(res){
+        if (res.receipt.status !== "0x1") throw new Error("Transaction failed on-chain (" + res.txHash + ")");
+        var wallet = null, registry = null;
+        (res.receipt.logs || []).forEach(function(l){
+          if (sameAddr(l.address, FACTORY_ADDRESS) && l.topics && l.topics[0] === WALLET_CREATED_TOPIC){
+            wallet = addrAt(l.data, 0); registry = addrAt(l.data, 1);
+          }
+        });
+        if (!wallet || !registry) throw new Error("Deployed, but the WalletCreated event was not found in the receipt (" + res.txHash + "). Check PolygonScan for the factory address.");
+        $("create-res-wallet").textContent = wallet;
+        $("create-res-registry").textContent = registry;
+        $("create-res-tx").textContent = res.txHash;
+        $("btn-copy-new-wallet").setAttribute("data-copy", wallet);
+        $("create-result").classList.remove("hidden");
+        /* Keep the keys in memory so Send works straight away. */
+        state.keyFile = { keys: [createKeys.key0, createKeys.key1], recoverySecret: "0x" + bytesToHex(createKeys.recoverySecret), raw: null };
+        $("btn-create-open").onclick = function(){ setActiveWallet(wallet, registry, true); };
+        showToast("Your Stork Wallet is live");
+      }).catch(function(e){
+        err.textContent = "Deploy failed: " + (e && e.message ? e.message : e);
+        err.classList.add("show");
+        btn.disabled = false; btn.textContent = "Deploy my wallet";
+      });
+    });
+
+    /* ---------- Open an existing wallet ---------- */
+    $("btn-open-wallet").addEventListener("click", function(){
+      var err = $("open-err"); err.classList.remove("show");
+      var w = $("in-open-wallet").value.trim(), r = $("in-open-registry").value.trim();
+      if (!isAddress(w) || !isAddress(r)){ err.textContent = "Enter both addresses (0x + 40 hex characters each)."; err.classList.add("show"); return; }
+      err.textContent = "Checking on-chain that this registry belongs to this wallet…"; err.classList.add("show");
+      rpc("eth_call", [{ to: w, data: callData("permitRegistry()") }, "latest"]).then(function(regHex){
+        var onChainReg = "0x" + regHex.slice(-40);
+        if (!sameAddr(onChainReg, r)) throw new Error("That registry does not belong to that wallet (on-chain permitRegistry() reads " + onChainReg + ").");
+        return rpc("eth_call", [{ to: r, data: callData("wallet()") }, "latest"]);
+      }).then(function(walHex){
+        var onChainWal = "0x" + walHex.slice(-40);
+        if (!sameAddr(onChainWal, w)) throw new Error("That wallet does not point back at that registry (on-chain wallet() reads " + onChainWal + ").");
+        err.classList.remove("show");
+        setActiveWallet(w, r, true);
+        showToast("Wallet opened");
+      }).catch(function(e){
+        err.textContent = "Couldn't open that pair: " + (e && e.message ? e.message : e);
+        err.classList.add("show");
+      });
+    });
+    $("btn-forget-saved").addEventListener("click", function(){
+      try { localStorage.removeItem(SAVED_KEY); } catch (e) {}
+      $("open-saved-note").textContent = "Saved wallet forgotten on this device.";
+      showToast("Saved wallet forgotten");
+    });
+
+    /* ---------- Landing state on load ---------- */
+    (function initLanding(){
+      var note = $("landing-factory-note");
+      if (factoryLive()){
+        note.textContent = "Factory live at " + FACTORY_ADDRESS + " — creating a wallet deploys your own pair on Polygon.";
+      } else {
+        note.textContent = "Factory not deployed yet — creating a wallet unlocks once the Office deploys it. Opening an existing wallet works now.";
+        $("btn-go-create").disabled = false; /* still openable: the panel explains the blocker */
+      }
+      var saved = null;
+      try { saved = JSON.parse(localStorage.getItem(SAVED_KEY) || "null"); } catch (e) {}
+      if (saved && isAddress(saved.wallet) && isAddress(saved.registry)){
+        $("open-saved-note").textContent = "Saved on this device: " + shortAddr(saved.wallet) + " — opening it now. Use “Forget saved wallet” to stop auto-opening it.";
+        setActiveWallet(saved.wallet, saved.registry, false);
+      } else {
+        showLanding("create");
+      }
+    })();
     </script>
   </body>
 </html>
