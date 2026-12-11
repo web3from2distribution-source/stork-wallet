@@ -84,6 +84,8 @@
       .tabs{ display:grid; grid-template-columns:repeat(7,1fr); gap:6px; margin:20px 0 16px; background:var(--surface); border:1px solid var(--line); border-radius:13px; padding:5px; }
       .tab{ appearance:none; border:none; background:none; color:var(--ink-2); font-weight:700; font-size:.86rem; padding:9px 2px; border-radius:9px; cursor:pointer; min-height:40px; }
       .tab[aria-selected="true"]{ background:var(--navy); color:#fff; }
+      .tab:disabled{ opacity:.45; cursor:not-allowed; }
+      .tab .soon{ display:block; font-size:.62rem; font-weight:700; letter-spacing:.04em; opacity:.85; }
       @media (prefers-color-scheme: dark){ .tab[aria-selected="true"]{ background:var(--surface-2); color:var(--gold-bright); } }
       @media (max-width:560px){ .tabs{ grid-template-columns:repeat(4,1fr); } .tab{ font-size:.8rem; } }
       .panel{ display:none; }
@@ -334,7 +336,7 @@
       <nav class="tabs" role="tablist" aria-label="Wallet views">
         <button class="tab" role="tab" data-tab="tokens" aria-selected="true">Tokens</button>
         <button class="tab" role="tab" data-tab="send" aria-selected="false">Send</button>
-        <button class="tab" role="tab" data-tab="nfts" aria-selected="false">NFTs</button>
+        <button class="tab" role="tab" data-tab="nfts" aria-selected="false" disabled title="NFTs — coming soon">NFTs<span class="soon">Coming soon</span></button>
         <button class="tab" role="tab" data-tab="swap" aria-selected="false">Swap</button>
         <button class="tab" role="tab" data-tab="permits" aria-selected="false">Permits</button>
         <button class="tab" role="tab" data-tab="activity" aria-selected="false">Activity</button>
