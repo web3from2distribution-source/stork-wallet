@@ -346,7 +346,7 @@
         <div id="token-list">
           <div class="trow">
             <div class="ticon pol">POL</div>
-            <div class="tmain"><div class="tname">Polygon</div><div class="tsub">Native POL · pays gas</div></div>
+            <div class="tmain"><div class="tname">Polygon</div><div class="tsub">Native POL · pays gas</div><div class="tsub" id="dep-line">Gas deposit: —</div></div>
             <div class="tbal"><div class="v" id="bal-pol">—</div><div class="f" id="fiat-pol">—</div></div>
           </div>
           <div class="trow">
@@ -881,7 +881,7 @@
     var RPCS = ["https://polygon-bor-rpc.publicnode.com", "https://polygon.drpc.org", "https://1rpc.io/matic"];
 
     var state = {
-      polWei: null, usdcRaw: null, polPrice: null,
+      polWei: null, usdcRaw: null, polPrice: null, epDeposit: null,
       wotsIndex: null, curPkHash: null, recoveryKeyHash: null, pendingDigest: null,
       issuer: null, nextNonce: null,
       permits: [],            /* decoded registry permits */
@@ -1073,6 +1073,9 @@
         $("bal-pol").textContent = fmtUnits(state.polWei, 18) + " POL";
         $("fiat-pol").textContent = state.polPrice ? fmtUsd((Number(state.polWei) / 1e18) * state.polPrice) : "—";
       }
+      if (state.epDeposit !== null && state.epDeposit !== undefined){
+        $("dep-line").textContent = "Gas deposit: " + fmtUnits(state.epDeposit, 18) + " POL · held in EntryPoint for future gas";
+      }
       if (state.usdcRaw !== null){
         $("bal-usdc").textContent = fmtUnits(state.usdcRaw, 6) + " USDC";
         $("fiat-usdc").textContent = fmtUsd(Number(state.usdcRaw) / 1e6);
@@ -1117,6 +1120,9 @@
         return priceP;
       }).then(function(price){
         if (price) state.polPrice = price;
+        return entryPointDeposit();
+      }).then(function(dep){
+        state.epDeposit = dep;
         renderBalances();
         balancesBusy = false;
       }).catch(function(){
