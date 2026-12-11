@@ -206,7 +206,7 @@
            Adds NFTs + cross-chain USDC swaps (CCTP V2) to the v3 wallet.
            No admin-control UI: the registry is immutable after deployment.
            Backup is the downloaded wots-key-0.json key file, not seed words.
-           FACTORY_ADDRESS below is still the zero address until the factory is deployed. -->
+           The factory is live on Polygon mainnet at 0x4a33F5ed8eB1B6A3c135b3d280D06163aa6F0e57 (deployed 2026-12-10). -->
       <!-- No wallet is shown by default. Every visitor either creates their
            own Stork Wallet through the factory or opens one they already own. -->
       <div id="landing-view">
@@ -843,10 +843,10 @@
     /* ================================================================
        Constants & state
        ================================================================ */
-    /* FACTORY_ADDRESS — paste the deployed StorkWalletFactory address here
-       after deploying it (see DEPLOY-FACTORY.md). Until then it stays the zero
-       address and "Create my Stork Wallet" tells the visitor the factory is
-       not live yet. The factory is NOT deployed as of this build. */
+    /* FACTORY_ADDRESS — the deployed StorkWalletFactory address, live on
+       Polygon mainnet at 0x4a33F5ed8eB1B6A3c135b3d280D06163aa6F0e57 (deployed 2026-12-10;
+       see DEPLOY-FACTORY.md).
+       */
     var FACTORY_ADDRESS = "0x4a33F5ed8eB1B6A3c135b3d280D06163aa6F0e57";
     var ENTRYPOINT = "0x0000000071727De22E5E9d8BAf0edAc6f37da032"; /* ERC-4337 v0.7 canonical — the wallet's gas deposit lives here */
     var WALLET = null;   /* this visitor's wallet — set by Create / Open, never a default */
