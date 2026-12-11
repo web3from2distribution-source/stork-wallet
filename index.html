@@ -877,7 +877,7 @@
     function cctpDomainById(id){ for (var i = 0; i < CCTP_DOMAINS.length; i++) if (CCTP_DOMAINS[i].id === id) return CCTP_DOMAINS[i]; return null; }
     var NATIVE_POL = "0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE";
     var CHAIN_ID = 137;
-    var RPCS = ["https://polygon-bor-rpc.publicnode.com", "https://polygon.drpc.org"];
+    var RPCS = ["https://polygon-bor-rpc.publicnode.com", "https://polygon.drpc.org", "https://1rpc.io/matic"];
 
     var state = {
       polWei: null, usdcRaw: null, polPrice: null,
@@ -988,7 +988,11 @@
         .then(function(j){ if (!j || j.error || typeof j.result === "undefined") throw new Error("RPC error"); return j.result; });
     }
     function rpc(method, params){
-      return rpcCall(RPCS[0], method, params).catch(function(){ return rpcCall(RPCS[1], method, params); });
+      var chain = Promise.reject(new Error("No RPC endpoints"));
+      RPCS.forEach(function(url){
+        chain = chain.catch(function(){ return rpcCall(url, method, params); });
+      });
+      return chain;
     }
     function batchCall(rpcUrl, jobs){
       var payload = jobs.map(function(j, i){ return { jsonrpc: "2.0", id: i + 1, method: j[0], params: j[1] }; });
@@ -1000,9 +1004,11 @@
       });
     }
     function runAll(jobs){
-      return batchCall(RPCS[0], jobs)
-        .catch(function(){ return batchCall(RPCS[1], jobs); })
-        .catch(function(){
+      var chain = Promise.reject(new Error("No RPC endpoints"));
+      RPCS.forEach(function(url){
+        chain = chain.catch(function(){ return batchCall(url, jobs); });
+      });
+      return chain.catch(function(){
           return Promise.all(jobs.map(function(j){
             return rpc(j[0], j[1]).then(function(v){ return v; }, function(){ return undefined; });
           }));
