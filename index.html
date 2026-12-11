@@ -237,7 +237,7 @@
           </div>
           <h3 style="margin:16px 0 4px;">2 · Back up the key file</h3>
           <p class="hint">The downloaded file <b>is</b> the keys to the wallet. Store it offline and never share it. Without it, the wallet cannot sign again.</p>
-          <div class="btnrow"><button class="btn" id="btn-create-download" type="button" disabled>Download key file (wots-key-0.json)</button>
+          <div class="btnrow"><button class="btn" id="btn-create-download" type="button" disabled>Download key file</button>
           <span class="small" id="create-dl-note">Generate keys first.</span></div>
           <h3 style="margin:16px 0 4px;">3 · Deploy through the factory</h3>
           <p class="hint">One transaction from your MetaMask account deploys your own registry + wallet pair. You pay the Polygon gas; the creation fee is shown before you confirm.</p>
@@ -373,7 +373,7 @@
       <section class="panel" id="panel-send" aria-label="Send">
         <div class="stepcard">
           <h3>1 · Signing key <span class="chip warn" id="key-chip">No key loaded</span></h3>
-          <p>This wallet signs with a WOTS+ one-time key — no ECDSA. Load your secret key file (<span class="mono">wots-key-0.json</span>) to sign. The file is read on this device only and is never sent anywhere.</p>
+          <p>This wallet signs with a WOTS+ one-time key — no ECDSA. Load your secret key file (<span class="mono">wots-key-0-….json</span>) to sign. The file is read on this device only and is never sent anywhere.</p>
           <input type="file" id="in-keyfile" accept=".json,application/json" style="display:none;" />
           <div class="btnrow">
             <button class="btn primary" id="btn-load-key">Load key file</button>
@@ -1140,7 +1140,7 @@
     /* ================================================================
        Security reads (key index, recovery, pending op)
        ================================================================ */
-    var securityBusy = false;
+    var securityBusy = false, securityRetries = 0;
     function loadSecurity(){
       if (securityBusy) return;
       securityBusy = true;
@@ -1159,6 +1159,12 @@
         if (typeof r[4] !== "undefined"){ state.issuer = addrAt(r[4], 0); ISSUER = state.issuer; }
         renderSecurity();
         securityBusy = false;
+        /* A partial batch failure once left wotsIndex null while curPkHash
+           was set, producing a confusing "Key null" message (2026-12-11).
+           Retry the batch a couple of times before giving up. */
+        var partial = r.some(function(v){ return typeof v === "undefined"; });
+        if (partial && securityRetries < 2){ securityRetries++; setTimeout(loadSecurity, 3000); }
+        else if (!partial) securityRetries = 0;
       }).catch(function(){ securityBusy = false; });
     }
     function isZeroHash(h){ return !h || /^0x0{64}$/i.test(h); }
@@ -1535,9 +1541,10 @@
       var info = signingKeyInfo();
       if (!info || !info.signing){
         chip.className = "chip bad"; chip.textContent = "Wrong key file";
-        err.textContent = "This file doesn't hold the wallet's current key (Key " + state.wotsIndex + "). Load the key file that holds Key " + state.wotsIndex + ".";
+        var keyLabel = (state.wotsIndex === null || typeof state.wotsIndex === "undefined") ? "the wallet's current key" : "Key " + state.wotsIndex;
+        err.textContent = "This file doesn't hold " + keyLabel + ". The wallet's current key hash starts " + state.curPkHash.slice(0, 10) + "… — load the key file whose pkHash starts with that. Key files all download with similar names, so check the file's modified time or search it for that prefix.";
         err.classList.add("show");
-        $("sec-key-file").textContent = "Loaded — does not hold Key " + state.wotsIndex;
+        $("sec-key-file").textContent = "Loaded — does not hold " + keyLabel;
         $("btn-gen-next").style.display = "none";
         return;
       }
@@ -1575,8 +1582,9 @@
     function downloadKeyFile(){
       var blob = new Blob([JSON.stringify(buildUpdatedKeyFile(), null, 2)], { type: "application/json" });
       var a = document.createElement("a");
+      var suffix = (state.keyFile && state.keyFile.keys && state.keyFile.keys[0]) ? "-" + bytesToHex(state.keyFile.keys[0].pkHash).slice(0, 8) : "";
       a.href = URL.createObjectURL(blob);
-      a.download = "wots-key-0.json";
+      a.download = "wots-key-0" + suffix + ".json";
       document.body.appendChild(a); a.click(); document.body.removeChild(a);
       setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
     }
@@ -1589,7 +1597,7 @@
       function onText(text){
         var obj;
         try { obj = JSON.parse(text); }
-        catch (e) { throw new Error("That file isn't valid JSON — load the wots-key-0.json file from key generation."); }
+        catch (e) { throw new Error("That file isn't valid JSON — load the wots-key file from key generation."); }
         state.keyFile = parseKeyFile(obj);
         updateKeyStatus(); invalidateReview();
         showToast("Key file loaded — it never leaves this device");
@@ -2725,7 +2733,9 @@
       out.nextKeys = [nk];
       var blob = new Blob([JSON.stringify(out, null, 2)], { type: "application/json" });
       var a = document.createElement("a");
-      a.href = URL.createObjectURL(blob); a.download = "wots-key-0.json";
+      /* Name carries the Key 0 hash prefix so files from different wallets
+         are distinguishable in Downloads (bug found 2026-12-11). */
+      a.href = URL.createObjectURL(blob); a.download = "wots-key-0-" + bytesToHex(createKeys.key0.pkHash).slice(0, 8) + ".json";
       document.body.appendChild(a); a.click(); document.body.removeChild(a);
       setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
       createDownloaded = true;
@@ -2792,9 +2802,14 @@
         $("create-res-tx").textContent = res.txHash;
         $("btn-copy-new-wallet").setAttribute("data-copy", wallet);
         $("create-result").classList.remove("hidden");
-        /* Keep the keys in memory so Send works straight away. */
-        state.keyFile = { keys: [createKeys.key0, createKeys.key1], recoverySecret: "0x" + bytesToHex(createKeys.recoverySecret), raw: null };
-        $("btn-create-open").onclick = function(){ setActiveWallet(wallet, registry, true); };
+        /* Keep the keys in memory so Send works straight away. Set them AFTER
+           setActiveWallet, which clears any previously loaded key file —
+           setting them before was wiped on open (bug found 2026-12-11). */
+        $("btn-create-open").onclick = function(){
+          setActiveWallet(wallet, registry, true);
+          state.keyFile = { keys: [createKeys.key0, createKeys.key1], recoverySecret: "0x" + bytesToHex(createKeys.recoverySecret), raw: null };
+          updateKeyStatus();
+        };
         showToast("Your Stork Wallet is live");
       }).catch(function(e){
         err.textContent = "Deploy failed: " + (e && e.message ? e.message : e);
