@@ -846,6 +846,7 @@
        address and "Create my Stork Wallet" tells the visitor the factory is
        not live yet. The factory is NOT deployed as of this build. */
     var FACTORY_ADDRESS = "0xaf0F8472A30383944D7948eaB7339859aCbC2517";
+    var ENTRYPOINT = "0x0000000071727De22E5E9d8BAf0edAc6f37da032"; /* ERC-4337 v0.7 canonical — the wallet's gas deposit lives here */
     var WALLET = null;   /* this visitor's wallet — set by Create / Open, never a default */
     var REGISTRY = null; /* this visitor's registry — set by Create / Open */
     var ISSUER = null;   /* this wallet's registry issuer — read from the chain per wallet */
@@ -993,6 +994,16 @@
         chain = chain.catch(function(){ return rpcCall(url, method, params); });
       });
       return chain;
+    }
+    /* EntryPoint deposit for the active wallet. The prefund for a UserOp is
+       taken from this deposit first — only the shortfall comes out of the
+       wallet's own balance — so it counts toward what the wallet can afford.
+       Returns 0n when the wallet isn't open or the read fails. */
+    function entryPointDeposit(){
+      if (!WALLET) return Promise.resolve(0n);
+      return rpc("eth_call", [{ to: ENTRYPOINT, data: callData("balanceOf(address)", addrBytes(WALLET)) }, "latest"])
+        .then(function(hex){ return BigInt(hex); })
+        .catch(function(){ return 0n; });
     }
     function batchCall(rpcUrl, jobs){
       var payload = jobs.map(function(j, i){ return { jsonrpc: "2.0", id: i + 1, method: j[0], params: j[1] }; });
@@ -1724,13 +1735,15 @@
       }
       if (asset.balanceRaw !== undefined && asset.balanceRaw !== null && amount > asset.balanceRaw)
         return fail("Insufficient " + asset.symbol + " balance — the wallet holds " + fmtUnits(asset.balanceRaw, asset.decimals) + " " + asset.symbol + ".");
-      rpc("eth_gasPrice", []).then(function(gpHex){
+      Promise.all([rpc("eth_gasPrice", []), entryPointDeposit()]).then(function(vals){
+        var gpHex = vals[0], epDeposit = vals[1];
         var gp = BigInt(gpHex);
         var priority = gp / 2n; if (priority < 25000000000n) priority = 25000000000n;
         var maxFee = gp * 2n; if (maxFee < priority * 2n) maxFee = priority * 2n;
         var prefund = (GAS.verification + GAS.call + GAS.preVerification) * maxFee;
-        if (state.polWei !== null && state.polWei < prefund + (asset.id === "POL" ? amount : 0n)){
-          return fail("The wallet needs about " + fmtUnits(prefund, 18) + " POL available for the EntryPoint gas prefund" + (asset.id === "POL" ? " plus the payment itself" : "") + " — it currently holds " + fmtUnits(state.polWei, 18) + " POL. Top it up via Receive first.");
+        var available = (state.polWei === null ? 0n : state.polWei) + epDeposit;
+        if (state.polWei !== null && available < prefund + (asset.id === "POL" ? amount : 0n)){
+          return fail("The wallet needs about " + fmtUnits(prefund, 18) + " POL available for the EntryPoint gas prefund" + (asset.id === "POL" ? " plus the payment itself" : "") + " — it currently holds " + fmtUnits(state.polWei, 18) + " POL plus a " + fmtUnits(epDeposit, 18) + " POL EntryPoint deposit. Top it up via Receive first.");
         }
         state.reviewedOp = { asset: asset, to: to, amount: amount, mode: mode, permitNonce: permitNonce, cap: cap, expiryTs: expiryTs, maxFee: maxFee, priority: priority, prefund: prefund };
         var rows = "";
@@ -2125,13 +2138,15 @@
       checkNFTOwnership(n).then(function(r){
         if (!r.owned) return fail("This wallet doesn't own that NFT right now — the send can't proceed.");
         if (n.kind === KIND.ERC1155 && amount > r.balance) return fail("The wallet holds " + r.balance.toString() + " copies — the amount exceeds that.");
-        return rpc("eth_gasPrice", []).then(function(gpHex){
+        return Promise.all([rpc("eth_gasPrice", []), entryPointDeposit()]).then(function(vals){
+          var gpHex = vals[0], epDeposit = vals[1];
           var gp = BigInt(gpHex);
           var priority = gp / 2n; if (priority < 25000000000n) priority = 25000000000n;
           var maxFee = gp * 2n; if (maxFee < priority * 2n) maxFee = priority * 2n;
           var prefund = (GAS.verification + GAS.call + GAS.preVerification) * maxFee;
-          if (state.polWei !== null && state.polWei < prefund){
-            return fail("The wallet needs about " + fmtUnits(prefund, 18) + " POL available for the EntryPoint gas prefund — it currently holds " + fmtUnits(state.polWei, 18) + " POL. Top it up via Receive first.");
+          var available = (state.polWei === null ? 0n : state.polWei) + epDeposit;
+          if (state.polWei !== null && available < prefund){
+            return fail("The wallet needs about " + fmtUnits(prefund, 18) + " POL available for the EntryPoint gas prefund — it currently holds " + fmtUnits(state.polWei, 18) + " POL plus a " + fmtUnits(epDeposit, 18) + " POL EntryPoint deposit. Top it up via Receive first.");
           }
           state.reviewedNftOp = { nft: n, to: to, amount: amount, cap: cap, expiryTs: expiryTs, maxFee: maxFee, priority: priority, prefund: prefund };
           var rows = "";
@@ -2434,13 +2449,15 @@
           minUsdcOut = computeMinUsdcOut(quote, bps);
           if (minUsdcOut <= 0n) return fail("After " + slippageLabel(bps) + " slippage the minimum USDC out would be zero — enter a larger amount or lower the slippage.");
         }
-        rpc("eth_gasPrice", []).then(function(gpHex){
+        Promise.all([rpc("eth_gasPrice", []), entryPointDeposit()]).then(function(vals){
+          var gpHex = vals[0], epDeposit = vals[1];
           var gp = BigInt(gpHex);
           var priority = gp / 2n; if (priority < 25000000000n) priority = 25000000000n;
           var maxFee = gp * 2n; if (maxFee < priority * 2n) maxFee = priority * 2n;
           var prefund = (GAS.verification + GAS.call + GAS.preVerification) * maxFee;
-          if (state.polWei !== null && state.polWei < prefund + (isPol ? amount : 0n)){
-            return fail("The wallet needs about " + fmtUnits(prefund, 18) + " POL available for the EntryPoint gas prefund" + (isPol ? " plus the " + fmtUnits(amount, 18) + " POL being swapped" : "") + " — it currently holds " + fmtUnits(state.polWei, 18) + " POL. Top it up via Receive first.");
+          var available = (state.polWei === null ? 0n : state.polWei) + epDeposit;
+          if (state.polWei !== null && available < prefund + (isPol ? amount : 0n)){
+            return fail("The wallet needs about " + fmtUnits(prefund, 18) + " POL available for the EntryPoint gas prefund" + (isPol ? " plus the " + fmtUnits(amount, 18) + " POL being swapped" : "") + " — it currently holds " + fmtUnits(state.polWei, 18) + " POL plus a " + fmtUnits(epDeposit, 18) + " POL EntryPoint deposit. Top it up via Receive first.");
           }
           state.reviewedSwapOp = { swapMode: swapMode, domain: domain, domainId: domainId, to: to, mintRecipient: mintRecipient, amount: amount, quote: quote, minUsdcOut: minUsdcOut, slippageBps: bps, permitMode: permitMode, permitNonce: permitNonce, cap: cap, expiryTs: expiryTs, maxFee: maxFee, priority: priority, prefund: prefund };
           var rows = "";
