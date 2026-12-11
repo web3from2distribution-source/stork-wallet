@@ -216,18 +216,18 @@
           <p style="margin:0;color:var(--ink-2);">Stork Wallet is a post-quantum vault for the EVM — built to be visited like a bank, not spent from like a pocket wallet. It secures funds that sit idle on Polygon. Every withdrawal is deliberate: a one-time WOTS+ key signs, burns, and rotates, and every spend needs a bounded, expiring permit you issue. That ceremony is the security. Create a vault of your own — it is yours alone, and only you (as its issuer) can issue its permits.</p>
           <div class="btnrow" style="margin-top:16px;">
             <button class="btn primary" id="btn-go-create" type="button">Create my Stork Wallet</button>
-            <button class="btn" id="btn-go-open" type="button">Open my wallet</button>
+            <button class="btn" id="btn-go-open" type="button">Open my vault</button>
           </div>
           <p class="hint" id="landing-factory-note">Factory: checking…</p>
         </div>
 
         <!-- ============ CREATE ============ -->
         <div class="card hidden" id="create-view" style="margin-top:14px;">
-          <button class="btn small" id="btn-create-back" type="button" hidden>← Back to my wallet</button>
+          <button class="btn small" id="btn-create-back" type="button" hidden>← Back to my vault</button>
           <h2 style="margin:0 0 4px;font-size:1.2rem;">Create my Stork Wallet</h2>
           <p style="margin:0;color:var(--ink-2);">Three steps, all in your browser. Your keys are generated on this device and never sent anywhere.</p>
           <h3 style="margin:16px 0 4px;">1 · Generate your keys</h3>
-          <p class="hint">Two one-time WOTS+ keys (Key 0 deploys the wallet, Key 1 is the next key your first operation rotates to) plus a separate recovery secret.</p>
+          <p class="hint">Two one-time WOTS+ keys (Key 0 deploys the vault, Key 1 is the next key your first operation rotates to) plus a separate recovery secret.</p>
           <div class="btnrow"><button class="btn primary" id="btn-create-gen" type="button">Generate my keys</button>
           <span class="chip warn" id="create-selfcheck">Not generated yet</span></div>
           <div id="create-keys-out" class="hidden">
@@ -236,7 +236,7 @@
             <div class="srow"><span class="k">Recovery key hash</span><span class="v mono" id="create-recovery-hash">—</span></div>
           </div>
           <h3 style="margin:16px 0 4px;">2 · Back up the key file</h3>
-          <p class="hint">The downloaded file <b>is</b> the keys to the wallet. Store it offline and never share it. Without it, the wallet cannot sign again.</p>
+          <p class="hint">The downloaded file <b>is</b> the keys to the vault. Store it offline and never share it. Without it, the vault cannot sign again.</p>
           <div class="btnrow"><button class="btn" id="btn-create-download" type="button" disabled>Download key file</button>
           <span class="small" id="create-dl-note">Generate keys first.</span></div>
           <h3 style="margin:16px 0 4px;">3 · Deploy through the factory</h3>
@@ -245,19 +245,19 @@
           <span class="small" id="create-account">Not connected</span></div>
           <div id="create-deploy-info" class="hidden">
             <div class="srow"><span class="k">Creation fee</span><span class="v" id="create-fee">—</span></div>
-            <div class="srow"><span class="k">Your wallet will be</span><span class="v mono" id="create-pred-wallet">—</span></div>
+            <div class="srow"><span class="k">Your vault will be</span><span class="v mono" id="create-pred-wallet">—</span></div>
             <div class="srow"><span class="k">Your registry will be</span><span class="v mono" id="create-pred-registry">—</span></div>
           </div>
-          <div class="btnrow"><button class="btn primary" id="btn-create-deploy" type="button" disabled>Deploy my wallet</button></div>
+          <div class="btnrow"><button class="btn primary" id="btn-create-deploy" type="button" disabled>Deploy my vault</button></div>
           <div class="err-text" id="create-err"></div>
           <div id="create-result" class="hidden">
             <div class="ok-text show" id="create-ok">Your Stork Wallet is live on Polygon.</div>
-            <div class="srow"><span class="k">Wallet</span><span class="v mono" id="create-res-wallet">—</span></div>
+            <div class="srow"><span class="k">Vault</span><span class="v mono" id="create-res-wallet">—</span></div>
             <div class="srow"><span class="k">Registry</span><span class="v mono" id="create-res-registry">—</span></div>
             <div class="srow"><span class="k">Transaction</span><span class="v mono" id="create-res-tx">—</span></div>
             <div class="btnrow">
-              <button class="btn" id="btn-copy-new-wallet" type="button" data-copy="">Copy wallet address</button>
-              <button class="btn primary" id="btn-create-open" type="button">Open my new wallet</button>
+              <button class="btn" id="btn-copy-new-wallet" type="button" data-copy="">Copy vault address</button>
+              <button class="btn primary" id="btn-create-open" type="button">Open my new vault</button>
             </div>
             <p class="hint">Fund it with 5 POL for the test run (runbook Step 4) — test amounts only — then run the POL send before any USDC.</p>
           </div>
@@ -265,14 +265,14 @@
 
         <!-- ============ OPEN ============ -->
         <div class="card hidden" id="open-view" style="margin-top:14px;">
-          <h2 style="margin:0 0 4px;font-size:1.2rem;">Open my wallet</h2>
-          <p style="margin:0;color:var(--ink-2);">Paste the wallet and registry addresses the factory gave you when you created it. The app checks on-chain that the registry really belongs to that wallet before opening it.</p>
-          <label class="field"><span>Wallet address</span>
+          <h2 style="margin:0 0 4px;font-size:1.2rem;">Open my vault</h2>
+          <p style="margin:0;color:var(--ink-2);">Paste the vault and registry addresses the factory gave you when you created it. The app checks on-chain that the registry really belongs to that vault before opening it.</p>
+          <label class="field"><span>Vault address</span>
             <input class="finput mono" id="in-open-wallet" type="text" placeholder="0x…" autocomplete="off" spellcheck="false" /></label>
           <label class="field"><span>Permit registry address</span>
             <input class="finput mono" id="in-open-registry" type="text" placeholder="0x…" autocomplete="off" spellcheck="false" /></label>
-          <div class="btnrow"><button class="btn primary" id="btn-open-wallet" type="button">Open wallet</button>
-          <button class="btn" id="btn-forget-saved" type="button">Forget saved wallet</button></div>
+          <div class="btnrow"><button class="btn primary" id="btn-open-wallet" type="button">Open vault</button>
+          <button class="btn" id="btn-forget-saved" type="button">Forget saved vault</button></div>
           <div class="err-text" id="open-err"></div>
           <p class="hint" id="open-saved-note"></p>
         </div>
@@ -294,19 +294,19 @@
       <div class="card">
         <div class="acct-top">
           <div>
-            <div class="acct-label">Wallet · Polygon Mainnet</div>
+            <div class="acct-label">Vault · Polygon Mainnet</div>
             <div class="addr-row">
               <span class="addr-short" id="hdr-addr-short">—</span>
-              <button class="iconbtn" id="btn-copy-wallet" data-copy="" aria-label="Copy wallet address">
+              <button class="iconbtn" id="btn-copy-wallet" data-copy="" aria-label="Copy vault address">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
               </button>
-              <a class="iconbtn" id="link-scan-wallet" href="https://polygonscan.com" target="_blank" rel="noopener" aria-label="View wallet on PolygonScan">
+              <a class="iconbtn" id="link-scan-wallet" href="https://polygonscan.com" target="_blank" rel="noopener" aria-label="View vault on PolygonScan">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7"/><path d="M8 7h9v9"/></svg>
               </a>
             </div>
           </div>
           <button class="btn small refresh" id="btn-refresh-all">Refresh</button>
-          <button class="btn small" id="btn-new-wallet" type="button">Create a new wallet</button>
+          <button class="btn small" id="btn-new-wallet" type="button">Create a new vault</button>
         </div>
         <div class="total">
           <div class="amt" id="total-usd">—</div>
@@ -335,7 +335,7 @@
         <div class="alert amber" id="alert-rpc"><b>Can't reach Polygon right now.</b> Balances and lists may be stale. Check your connection and tap Refresh.</div>
 
       <!-- ================= TABS ================= -->
-      <nav class="tabs" role="tablist" aria-label="Wallet views">
+      <nav class="tabs" role="tablist" aria-label="Vault views">
         <button class="tab" role="tab" data-tab="tokens" aria-selected="true">Tokens</button>
         <button class="tab" role="tab" data-tab="send" aria-selected="false">Send</button>
         <button class="tab" role="tab" data-tab="nfts" aria-selected="false">NFTs</button>
@@ -365,7 +365,7 @@
             <input class="finput mono" id="in-token-addr" type="text" placeholder="Token contract address · 0x…" autocomplete="off" spellcheck="false" />
             <button class="btn" id="btn-add-token">Add token</button>
           </div>
-          <p class="hint" id="add-token-msg">This wallet can hold any ERC20 on Polygon. Added tokens are read live from the chain and listed for this session.</p>
+          <p class="hint" id="add-token-msg">This vault can hold any ERC20 on Polygon. Added tokens are read live from the chain and listed for this session.</p>
         </div>
       </section>
 
@@ -373,7 +373,7 @@
       <section class="panel" id="panel-send" aria-label="Send">
         <div class="stepcard">
           <h3>1 · Signing key <span class="chip warn" id="key-chip">No key loaded</span></h3>
-          <p>This wallet signs with a WOTS+ one-time key — no ECDSA. Load your secret key file (<span class="mono">wots-key-0-….json</span>) to sign. The file is read on this device only and is never sent anywhere.</p>
+          <p>This vault signs with a WOTS+ one-time key — no ECDSA. Load your secret key file (<span class="mono">wots-key-0-….json</span>) to sign. The file is read on this device only and is never sent anywhere.</p>
           <input type="file" id="in-keyfile" accept=".json,application/json" style="display:none;" />
           <div class="btnrow">
             <button class="btn primary" id="btn-load-key">Load key file</button>
@@ -413,7 +413,7 @@
             <input class="finput" id="f-cap" type="text" inputmode="decimal" placeholder="Defaults to the amount" autocomplete="off" />
             <label class="flabel" for="f-expiry">Permit expires in (hours)</label>
             <input class="finput" id="f-expiry" type="number" min="1" max="8760" value="24" />
-            <p class="hint">The permit names this wallet as its spender, is bound to the asset on first use, and can be revoked at any time from the Permits tab. The issuer account signs the issue transaction; your WOTS key signs the spend itself.</p>
+            <p class="hint">The permit names this vault as its spender, is bound to the asset on first use, and can be revoked at any time from the Permits tab. The issuer account signs the issue transaction; your WOTS key signs the spend itself.</p>
           </div>
           <div class="review" id="send-review"></div>
           <div class="btnrow" style="margin-top:16px;">
@@ -429,7 +429,7 @@
       <!-- ================= NFTS ================= -->
       <section class="panel" id="panel-nfts" aria-label="NFTs">
         <div class="panelhead"><h2>NFTs</h2><button class="btn small" id="btn-refresh-nfts">Refresh</button></div>
-        <p class="panelnote">NFTs this wallet holds on Polygon. Add one by its contract address and token ID — ownership is checked live on-chain. Receiving needs nothing here: anyone can send an NFT to this wallet with <span class="mono">safeTransferFrom</span> and the wallet accepts it.</p>
+        <p class="panelnote">NFTs this vault holds on Polygon. Add one by its contract address and token ID — ownership is checked live on-chain. Receiving needs nothing here: anyone can send an NFT to this vault with <span class="mono">safeTransferFrom</span> and the vault accepts it.</p>
         <div id="nft-list"><div class="empty">No NFTs added yet. Add one below — it stays listed for this session.</div></div>
         <div class="addtoken">
           <label class="flabel" for="in-nft-contract">Add an NFT</label>
@@ -483,7 +483,7 @@
         <p class="panelnote">Your POL on Polygon: <b id="swap-pol-bal">—</b> · Your USDC on Polygon: <b id="swap-usdc-bal">—</b></p>
         <div class="stepcard">
           <h3>Swap</h3>
-          <p id="swap-mode-blurb">Your USDC is <b>burned on Polygon</b> and <b>minted on the destination chain</b> to the address you give, after Circle attests the burn — about <b>13–19 minutes</b> for a standard transfer. The mint is completed off-chain, and this wallet never holds the destination output: it never receives or custodies anything on any other chain.</p>
+          <p id="swap-mode-blurb">Your USDC is <b>burned on Polygon</b> and <b>minted on the destination chain</b> to the address you give, after Circle attests the burn — about <b>13–19 minutes</b> for a standard transfer. The mint is completed off-chain, and this vault never holds the destination output: it never receives or custodies anything on any other chain.</p>
           <label class="flabel" for="f-swap-mode">What are you swapping?</label>
           <select class="finput" id="f-swap-mode">
             <option value="usdc">USDC → another chain</option>
@@ -533,7 +533,7 @@
             <input class="finput" id="f-swap-cap" type="text" inputmode="decimal" placeholder="Defaults to the amount" autocomplete="off" />
             <label class="flabel" for="f-swap-expiry">Permit expires in (hours)</label>
             <input class="finput" id="f-swap-expiry" type="number" min="1" max="8760" value="24" />
-            <p class="hint" id="swap-permit-hint">The permit names this wallet as its spender and is bound to USDC on first use. It can be revoked at any time from the Permits tab. The issuer account signs the issue transaction; your WOTS key signs the swap itself.</p>
+            <p class="hint" id="swap-permit-hint">The permit names this vault as its spender and is bound to USDC on first use. It can be revoked at any time from the Permits tab. The issuer account signs the issue transaction; your WOTS key signs the swap itself.</p>
           </div>
           <div class="review" id="swap-review"></div>
           <div class="btnrow" style="margin-top:16px;">
@@ -544,20 +544,20 @@
           <div class="err-text" id="swap-err"></div>
           <div class="ok-text" id="swap-ok"></div>
         </div>
-        <p class="hint">How it works: every swap runs under a DBPrecept permit, exactly like a token payment. A USDC swap approves Circle's TokenMessenger V2 for exactly the swap amount and calls its <span class="mono">depositForBurn</span>. A POL swap first trades the POL for USDC on Polygon through QuickSwap's V2 router (path WPOL → USDC) at the live rate you reviewed, with your slippage floor enforced on-chain — then either keeps the USDC in this wallet, or burns it through <span class="mono">depositForBurn</span> in the same call. After a burn, Circle's attestation (~13–19 min) lets anyone complete the mint on the destination chain; nothing further is needed from this wallet.</p>
+        <p class="hint">How it works: every swap runs under a DBPrecept permit, exactly like a token payment. A USDC swap approves Circle's TokenMessenger V2 for exactly the swap amount and calls its <span class="mono">depositForBurn</span>. A POL swap first trades the POL for USDC on Polygon through QuickSwap's V2 router (path WPOL → USDC) at the live rate you reviewed, with your slippage floor enforced on-chain — then either keeps the USDC in this vault, or burns it through <span class="mono">depositForBurn</span> in the same call. After a burn, Circle's attestation (~13–19 min) lets anyone complete the mint on the destination chain; nothing further is needed from this vault.</p>
       </section>
 
       <!-- ================= PERMITS ================= -->
       <section class="panel" id="panel-permits" aria-label="Permits">
         <div class="panelhead"><h2>Permits</h2><button class="btn small" id="btn-refresh-permits">Refresh</button></div>
-        <p class="panelnote">Every spend from this wallet runs under one of these permits — bounded cap, expiry, named spender, revocable. Issued by the issuer account in the registry <span class="mono">0x9D8f…9170</span>.</p>
+        <p class="panelnote">Every spend from this vault runs under one of these permits — bounded cap, expiry, named spender, revocable. Issued by the issuer account in the registry <span class="mono">0x9D8f…9170</span>.</p>
         <div id="permit-list"><div class="empty">Reading permits from the registry…</div></div>
       </section>
 
       <!-- ================= ACTIVITY ================= -->
       <section class="panel" id="panel-activity" aria-label="Activity">
         <div class="panelhead"><h2>Activity</h2><button class="btn small" id="btn-refresh-activity">Refresh</button></div>
-        <p class="panelnote">Built from this wallet's on-chain events — transfers, permit use, and key rotations — over roughly the last 100,000 blocks. <a id="link-scan-activity" href="https://polygonscan.com" target="_blank" rel="noopener">Full history on PolygonScan ↗</a></p>
+        <p class="panelnote">Built from this vault's on-chain events — transfers, permit use, and key rotations — over roughly the last 100,000 blocks. <a id="link-scan-activity" href="https://polygonscan.com" target="_blank" rel="noopener">Full history on PolygonScan ↗</a></p>
         <div id="activity-list"><div class="empty">Reading recent activity…</div></div>
       </section>
 
@@ -575,7 +575,7 @@
 
         <div class="stepcard" style="margin-top:14px;">
           <h3>Recovery</h3>
-          <p>If an operation is signed but never settles, the wallet holds a pending operation. The recovery secret — kept offline, separate from your signing keys — clears it and installs a fresh key. Its hash is committed on-chain; the secret itself never is.</p>
+          <p>If an operation is signed but never settles, the vault holds a pending operation. The recovery secret — kept offline, separate from your signing keys — clears it and installs a fresh key. Its hash is committed on-chain; the secret itself never is.</p>
           <div id="recovery-action" style="display:none;">
             <label class="flabel" for="in-recovery-secret">Recovery secret (bytes32)</label>
             <input class="finput mono" id="in-recovery-secret" type="text" placeholder="0x…" autocomplete="off" spellcheck="false" />
@@ -592,19 +592,19 @@
 
         <div class="stepcard" style="margin-top:14px;">
           <h3>Contracts</h3>
-          <div class="srow"><span class="k">Wallet</span><span class="v mono" id="sec-addr-wallet">—</span></div>
+          <div class="srow"><span class="k">Vault</span><span class="v mono" id="sec-addr-wallet">—</span></div>
           <div class="srow"><span class="k">Permit registry</span><span class="v mono" id="sec-addr-registry">—</span></div>
           <div class="srow"><span class="k">WOTS verifier</span><span class="v mono" id="sec-addr-verifier">—</span></div>
           <div class="srow"><span class="k">EntryPoint v0.7</span><span class="v mono" id="sec-addr-entry">—</span></div>
-          <div class="srow"><span class="k">Issuer (this wallet)</span><span class="v mono" id="sec-addr-issuer">—</span></div>
-          <p class="hint">Free to use — this wallet charges no fee. Network gas is paid in POL by the wallet itself on each operation.</p>
+          <div class="srow"><span class="k">Issuer (this vault)</span><span class="v mono" id="sec-addr-issuer">—</span></div>
+          <p class="hint">Free to use — this vault charges no fee. Network gas is paid in POL by the vault itself on each operation.</p>
         </div>
       </section>
 
       <!-- ================= ECOSYSTEM ================= -->
       <section aria-label="Ecosystem" style="margin-top:26px;">
         <div class="panelhead"><h2>Ecosystem</h2></div>
-        <p class="panelnote">The rest of the Office, in one place — these open in a future version of the wallet.</p>
+        <p class="panelnote">The rest of the Office, in one place — these open in a future version of the vault.</p>
         <div class="eco-grid">
           <button class="eco-btn" type="button">
             <span class="eco-name">dbprecept.us</span>
@@ -635,7 +635,7 @@
     <div class="overlay" id="receive-overlay" role="dialog" aria-modal="true" aria-labelledby="receive-h">
       <div class="sheet">
         <h2 id="receive-h">Receive</h2>
-        <p>Send POL or any ERC20 token on the <b>Polygon network</b> to this address. Assets sent on other networks can't be recovered by this wallet.</p>
+        <p>Send POL or any ERC20 token on the <b>Polygon network</b> to this address. Assets sent on other networks can't be recovered by this vault.</p>
         <div class="qrbox" id="qr-box"></div>
         <div class="fulladdr" id="receive-fulladdr">—</div>
         <div class="btnrow" style="justify-content:center;">
@@ -850,15 +850,15 @@
        address and "Create my Stork Wallet" tells the visitor the factory is
        not live yet. The factory is NOT deployed as of this build. */
     var FACTORY_ADDRESS = "0x4a33F5ed8eB1B6A3c135b3d280D06163aa6F0e57";
-    var ENTRYPOINT = "0x0000000071727De22E5E9d8BAf0edAc6f37da032"; /* ERC-4337 v0.7 canonical — the wallet's gas deposit lives here */
+    var ENTRYPOINT = "0x0000000071727De22E5E9d8BAf0edAc6f37da032"; /* ERC-4337 v0.7 canonical — the vault's gas deposit lives here */
     var WALLET = null;   /* this visitor's wallet — set by Create / Open, never a default */
     var REGISTRY = null; /* this visitor's registry — set by Create / Open */
-    var ISSUER = null;   /* this wallet's registry issuer — read from the chain per wallet */
+    var ISSUER = null;   /* this vault's registry issuer — read from the chain per wallet */
     var VERIFIER = "0xfB8aeEa8Da5B648f474736c8ceDC899fe28625F1";
     var ENTRY    = "0x0000000071727De22E5E9d8BAf0edAc6f37da032";
     var USDC     = "0x3c499c542cEF5E3811e1192ce70d8cC03d5c3359";
     /* QuickSwap V2 Router + WPOL — the POL swap leg. Same addresses as
-       the wallet contract hardcodes (QUICKSWAP_V2_ROUTER, WPOL); the
+       the vault contract hardcodes (QUICKSWAP_V2_ROUTER, WPOL); the
        app only ever reads the router (getAmountsOut), never trades. */
     var QUICKSWAP_ROUTER = "0xa5E0829CaCEd8fFDD4De3c43696c57F7D7A678ff";
     var WPOL = "0x0d500B1d8E8eF31E21C99d1Db9A6444d3ADf1270";
@@ -869,7 +869,7 @@
        Solana (5) takes a base58 Solana address as its mint recipient; the EVM
        chains take a 0x address. The messenger itself
        (0x28b5a0e9C621a5BadaA536219b3a228C8168cf5d, same on every chain) is
-       hardcoded in the wallet, not the app — the app never calls it. This
+       hardcoded in the vault, not the app — the app never calls it. This
        list is only the picker's source of truth. */
     var CCTP_DOMAINS = [
       { id: 0, name: "Ethereum", explorer: "https://etherscan.io" },
@@ -1001,8 +1001,8 @@
     }
     /* EntryPoint deposit for the active wallet. The prefund for a UserOp is
        taken from this deposit first — only the shortfall comes out of the
-       wallet's own balance — so it counts toward what the wallet can afford.
-       Returns 0n when the wallet isn't open or the read fails. */
+       wallet's own balance — so it counts toward what the vault can afford.
+       Returns 0n when the vault isn't open or the read fails. */
     function entryPointDeposit(){
       if (!WALLET) return Promise.resolve(0n);
       return rpc("eth_call", [{ to: ENTRYPOINT, data: callData("balanceOf(address)", addrBytes(WALLET)) }, "latest"])
@@ -1277,7 +1277,7 @@
           '<span class="chip ' + st.cls + '">' + st.label + '</span>' +
           (p.revoked ? "" : '<button class="btn small" style="margin-left:auto;" data-revoke="' + p.nonce + '">Revoke</button>') +
           '</div><div class="pgrid">' +
-          '<span class="k">Spender</span><span class="v">' + (sameAddr(p.spender, WALLET) ? "This wallet" : shortAddr(p.spender)) + '</span>' +
+          '<span class="k">Spender</span><span class="v">' + (sameAddr(p.spender, WALLET) ? "This vault" : shortAddr(p.spender)) + '</span>' +
           '<span class="k">Kind</span><span class="v">' + permitKindLabel(p) + '</span>' +
           '<span class="k">Asset</span><span class="v">' + (info ? info.symbol : "Binds on first use") + '</span>' +
           (p.kind ? '<span class="k">Token</span><span class="v">Token #' + p.tokenId.toString() + '</span>' : '') +
@@ -1431,7 +1431,7 @@
             push(it);
           } else if (t0 === T_POL_SWAP){
             it.kind = "out"; it.title = "Swapped POL for USDC";
-            it.sub = "On Polygon · USDC stays in this wallet";
+            it.sub = "On Polygon · USDC stays in this vault";
             it.amount = "−" + fmtUnits(wordAt(log.data, 0), 18) + " POL → +" + fmtUnits(wordAt(log.data, 1), 6) + " USDC";
             push(it);
           } else if (t0 === T_SWAP){
@@ -1541,8 +1541,8 @@
       var info = signingKeyInfo();
       if (!info || !info.signing){
         chip.className = "chip bad"; chip.textContent = "Wrong key file";
-        var keyLabel = (state.wotsIndex === null || typeof state.wotsIndex === "undefined") ? "the wallet's current key" : "Key " + state.wotsIndex;
-        err.textContent = "This file doesn't hold " + keyLabel + ". The wallet's current key hash starts " + state.curPkHash.slice(0, 10) + "… — load the key file whose pkHash starts with that. Key files all download with similar names, so check the file's modified time or search it for that prefix.";
+        var keyLabel = (state.wotsIndex === null || typeof state.wotsIndex === "undefined") ? "the vault's current key" : "Key " + state.wotsIndex;
+        err.textContent = "This file doesn't hold " + keyLabel + ". The vault's current key hash starts " + state.curPkHash.slice(0, 10) + "… — load the key file whose pkHash starts with that. Key files all download with similar names, so check the file's modified time or search it for that prefix.";
         err.classList.add("show");
         $("sec-key-file").textContent = "Loaded — does not hold " + keyLabel;
         $("btn-gen-next").style.display = "none";
@@ -1551,7 +1551,7 @@
       $("sec-key-file").textContent = "Loaded — holds current Key " + info.signing.index + (info.next ? " and next Key " + info.next.index : "");
       if (info.next){
         chip.className = "chip ok"; chip.textContent = "Key " + info.signing.index + " ready";
-        ok.textContent = "Signing key verified against the wallet's current key hash on-chain. After this signature, Key " + info.next.index + " becomes current.";
+        ok.textContent = "Signing key verified against the vault's current key hash on-chain. After this signature, Key " + info.next.index + " becomes current.";
         ok.classList.add("show");
         $("btn-gen-next").style.display = "none";
       } else {
@@ -1726,10 +1726,10 @@
       if (/^0x0{40}$/i.test(to)) return fail("The recipient can't be the zero address.");
       var amount = parseUnits($("f-amt").value, asset.decimals);
       if (amount === null || amount <= 0n) return fail("Enter an amount greater than zero, with at most " + asset.decimals + " decimal places.");
-      if (state.pendingDigest && !isZeroHash(state.pendingDigest)) return fail("A previous operation is still pending on this wallet. Clear it in Security → Recovery before sending again.");
+      if (state.pendingDigest && !isZeroHash(state.pendingDigest)) return fail("A previous operation is still pending on this vault. Clear it in Security → Recovery before sending again.");
       if (!state.keyFile) return fail("Load your secret key file first (step 1).");
       var info = signingKeyInfo();
-      if (!info || !info.signing) return fail("The loaded key file doesn't hold the wallet's current key — see step 1.");
+      if (!info || !info.signing) return fail("The loaded key file doesn't hold the vault's current key — see step 1.");
       if (!info.next) return fail("The key file has no next key for rotation — generate one in step 1 and download the updated file.");
       if (!state.account) return fail("Connect the account first (step 2).");
       var mode = $("f-permit-mode").value;
@@ -1752,7 +1752,7 @@
         if (amount > permit.remaining) return fail("Amount exceeds Permit #" + permitNonce + "'s remaining cap of " + fmtPermitAmount(permit.remaining, permit) + ".");
       }
       if (asset.balanceRaw !== undefined && asset.balanceRaw !== null && amount > asset.balanceRaw)
-        return fail("Insufficient " + asset.symbol + " balance — the wallet holds " + fmtUnits(asset.balanceRaw, asset.decimals) + " " + asset.symbol + ".");
+        return fail("Insufficient " + asset.symbol + " balance — the vault holds " + fmtUnits(asset.balanceRaw, asset.decimals) + " " + asset.symbol + ".");
       Promise.all([rpc("eth_gasPrice", []), entryPointDeposit()]).then(function(vals){
         var gpHex = vals[0], epDeposit = vals[1];
         var gp = BigInt(gpHex);
@@ -1761,7 +1761,7 @@
         var prefund = (GAS.verification + GAS.call + GAS.preVerification) * maxFee;
         var available = (state.polWei === null ? 0n : state.polWei) + epDeposit;
         if (state.polWei !== null && available < prefund + (asset.id === "POL" ? amount : 0n)){
-          return fail("The wallet needs about " + fmtUnits(prefund, 18) + " POL available for the EntryPoint gas prefund" + (asset.id === "POL" ? " plus the payment itself" : "") + " — it currently holds " + fmtUnits(state.polWei, 18) + " POL plus a " + fmtUnits(epDeposit, 18) + " POL EntryPoint deposit. Top it up via Receive first.");
+          return fail("The vault needs about " + fmtUnits(prefund, 18) + " POL available for the EntryPoint gas prefund" + (asset.id === "POL" ? " plus the payment itself" : "") + " — it currently holds " + fmtUnits(state.polWei, 18) + " POL plus a " + fmtUnits(epDeposit, 18) + " POL EntryPoint deposit. Top it up via Receive first.");
         }
         state.reviewedOp = { asset: asset, to: to, amount: amount, mode: mode, permitNonce: permitNonce, cap: cap, expiryTs: expiryTs, maxFee: maxFee, priority: priority, prefund: prefund };
         var rows = "";
@@ -1770,13 +1770,13 @@
         if (mode === "new"){
           rows += '<div class="rrow"><span>New permit cap</span><span>' + fmtUnits(cap, asset.decimals) + " " + asset.symbol + '</span></div>';
           rows += '<div class="rrow"><span>Permit expires</span><span>' + new Date(expiryTs * 1000).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) + '</span></div>';
-          rows += '<div class="rrow"><span>Permit spender</span><span>This wallet</span></div>';
+          rows += '<div class="rrow"><span>Permit spender</span><span>This vault</span></div>';
         } else {
           rows += '<div class="rrow"><span>Under</span><span>Permit #' + permitNonce + " · " + fmtPermitAmount(permit.remaining, permit) + ' remaining</span></div>';
         }
         rows += '<div class="rrow"><span>Signed by</span><span>WOTS Key ' + info.signing.index + " → rotates to Key " + info.next.index + '</span></div>';
         rows += '<div class="rrow"><span>Max gas prefund</span><span>' + fmtUnits(prefund, 18) + ' POL</span></div>';
-        rows += '<div class="hint">Gas is charged on actual use; any prefund excess stays as the wallet\'s EntryPoint deposit for future operations. This wallet charges no fee — the only cost is Polygon gas.</div>';
+        rows += '<div class="hint">Gas is charged on actual use; any prefund excess stays as the vault\'s EntryPoint deposit for future operations. This vault charges no fee — the only cost is Polygon gas.</div>';
         $("send-review").innerHTML = rows;
         $("send-review").classList.add("show");
         $("btn-send").disabled = false;
@@ -1805,9 +1805,9 @@
        ================================================================ */
     function submitUserOp(callDataBytes, logEl, gas){
       var info = signingKeyInfo();
-      if (!info || !info.signing) return Promise.reject(new Error("The loaded key file doesn't hold the wallet's current key — see Send tab, step 1."));
+      if (!info || !info.signing) return Promise.reject(new Error("The loaded key file doesn't hold the vault's current key — see Send tab, step 1."));
       if (!info.next) return Promise.reject(new Error("The key file has no next key for rotation — generate one in Send tab, step 1 and download the updated file."));
-      var liNonce = addLog("Reading the wallet's EntryPoint nonce…", logEl);
+      var liNonce = addLog("Reading the vault's EntryPoint nonce…", logEl);
       return rpc("eth_call", [{ to: ENTRY, data: callData("getNonce(address,uint192)", addrBytes(WALLET), uint256Bytes(0)) }, "latest"]).then(function(nonceHex){
         setLog(liNonce, "done", "✓", "EntryPoint nonce " + BigInt(nonceHex).toString());
         return BigInt(nonceHex);
@@ -1844,7 +1844,7 @@
           var ev = null;
           (res.receipt.logs || []).forEach(function(l){ if (sameAddr(l.address, ENTRY) && l.topics[0] === tEvent) ev = l; });
           if (ev && wordAt(ev.data, 1) === 0n)
-            throw new Error("The EntryPoint accepted the submission but the operation itself failed — a permit bound or the wallet's validation rejected it. The key may have rotated; check Security before retrying. Tx: " + res.txHash);
+            throw new Error("The EntryPoint accepted the submission but the operation itself failed — a permit bound or the vault's validation rejected it. The key may have rotated; check Security before retrying. Tx: " + res.txHash);
           setLog(liSubmit, "done", "✓", "Executed by the EntryPoint · tx " + res.txHash.slice(0, 10) + "…");
           return res.txHash;
         });
@@ -1929,8 +1929,8 @@
         generated = true;
       }
       askConfirm("Clear the stuck operation?",
-        "The pending operation will be cleared and Key " + replacement.index + " installed as the wallet's current key." +
-        (generated ? " A fresh key was generated for this — after it succeeds, the updated key file downloads automatically. Without that file, the new key is lost and the wallet cannot sign again." : ""),
+        "The pending operation will be cleared and Key " + replacement.index + " installed as the vault's current key." +
+        (generated ? " A fresh key was generated for this — after it succeeds, the updated key file downloads automatically. Without that file, the new key is lost and the vault cannot sign again." : ""),
         "Clear & install key", function(){
           sendTxAndWait(WALLET, callData("replaceStuckOperation(bytes32,bytes32)", secretBytes, replacement.pkHash)).then(function(res){
             if (res.receipt.status !== "0x1") throw new Error("Transaction failed on-chain (" + res.txHash + ")");
@@ -1941,7 +1941,7 @@
               state.keyFile.keys.sort(function(a, b){ return a.index - b.index; });
               downloadKeyFile();
             }
-            ok.textContent = "Stuck operation cleared. Key " + replacement.index + " is now the wallet's current key." + (generated ? " The updated key file was downloaded — back it up offline now." : "");
+            ok.textContent = "Stuck operation cleared. Key " + replacement.index + " is now the vault's current key." + (generated ? " The updated key file was downloaded — back it up offline now." : "");
             ok.classList.add("show");
             loadSecurity();
           }).catch(function(e){ fail("Recovery failed: " + (e && e.message ? e.message : e)); });
@@ -2006,7 +2006,7 @@
        NFTs — add by contract + token ID, check ownership on-chain,
        send under an NFT permit (registry.issueNFT, issuer-signed),
        executed through the shared submitUserOp path.
-       Receiving needs no action here: the wallet accepts safeTransferFrom
+       Receiving needs no action here: the vault accepts safeTransferFrom
        (ERC721/ERC1155 receiver hooks are in the contract).
        ================================================================ */
     function nftKindName(k){ return k === KIND.ERC721 ? "ERC721" : "ERC1155"; }
@@ -2061,7 +2061,7 @@
       var html = "";
       state.nfts.forEach(function(n, i){
         var status = (typeof n.owned === "undefined") ? "Checking ownership…" :
-          (n.owned ? ("Owned by this wallet" + (n.kind === KIND.ERC1155 ? " · " + n.balance.toString() + " copies" : "")) : "Not owned by this wallet");
+          (n.owned ? ("Owned by this vault" + (n.kind === KIND.ERC1155 ? " · " + n.balance.toString() + " copies" : "")) : "Not owned by this vault");
         html += '<div class="trow" data-nft-row="' + i + '"><div class="ticon gen">NFT</div>' +
           '<div class="tmain"><div class="tname">' + nftKindName(n.kind) + ' #' + n.tokenId.toString() + '</div>' +
           '<div class="tsub">' + shortAddr(n.contract) + ' · ' + status + '</div></div>' +
@@ -2087,7 +2087,7 @@
         checkNFTOwnership(n).then(function(r){
           n.owned = r.owned; n.balance = r.balance;
           var row = box.querySelector('[data-nft-row="' + i + '"] .tsub');
-          if (row) row.textContent = shortAddr(n.contract) + ' · ' + (r.owned ? ("Owned by this wallet" + (n.kind === KIND.ERC1155 ? " · " + r.balance.toString() + " copies" : "")) : "Not owned by this wallet");
+          if (row) row.textContent = shortAddr(n.contract) + ' · ' + (r.owned ? ("Owned by this vault" + (n.kind === KIND.ERC1155 ? " · " + r.balance.toString() + " copies" : "")) : "Not owned by this vault");
           var opt = sel.querySelector('option[value="' + i + '"]');
           if (opt) opt.textContent = nftKindName(n.kind) + ' #' + n.tokenId.toString() + ' · ' + shortAddr(n.contract) + (r.owned ? '' : ' · not owned');
         }).catch(function(){ /* row keeps its last known status */ });
@@ -2110,8 +2110,8 @@
         n.owned = r.owned; n.balance = r.balance;
         renderNFTs();
         msg.textContent = r.owned
-          ? (nftKindName(kind) + " #" + tokenId.toString() + " is owned by this wallet" + (kind === KIND.ERC1155 ? " (" + r.balance.toString() + " copies)" : "") + ".")
-          : (nftKindName(kind) + " #" + tokenId.toString() + " is NOT owned by this wallet — it is listed, but a send would fail until the wallet holds it.");
+          ? (nftKindName(kind) + " #" + tokenId.toString() + " is owned by this vault" + (kind === KIND.ERC1155 ? " (" + r.balance.toString() + " copies)" : "") + ".")
+          : (nftKindName(kind) + " #" + tokenId.toString() + " is NOT owned by this vault — it is listed, but a send would fail until the vault holds it.");
         $("in-nft-contract").value = ""; $("in-nft-tokenid").value = "";
       }).catch(function(){
         msg.textContent = "Couldn't read that contract on Polygon — check the address and kind (ERC721 vs ERC1155) and try again.";
@@ -2142,10 +2142,10 @@
         if (cap === null || cap <= 0n) return fail("Enter a valid permit cap.");
         if (cap < amount) return fail("The permit cap must be at least the amount being sent.");
       }
-      if (state.pendingDigest && !isZeroHash(state.pendingDigest)) return fail("A previous operation is still pending on this wallet. Clear it in Security → Recovery before sending again.");
+      if (state.pendingDigest && !isZeroHash(state.pendingDigest)) return fail("A previous operation is still pending on this vault. Clear it in Security → Recovery before sending again.");
       if (!state.keyFile) return fail("Load your secret key file first (Send tab, step 1).");
       var info = signingKeyInfo();
-      if (!info || !info.signing) return fail("The loaded key file doesn't hold the wallet's current key — see Send tab, step 1.");
+      if (!info || !info.signing) return fail("The loaded key file doesn't hold the vault's current key — see Send tab, step 1.");
       if (!info.next) return fail("The key file has no next key for rotation — generate one in Send tab, step 1 and download the updated file.");
       if (!state.account) return fail("Connect the account first (Send tab, step 2).");
       if (!sameAddr(state.account, ISSUER)) return fail("Creating an NFT permit needs the issuer account — the connected account " + shortAddr(state.account) + " isn't the issuer " + shortAddr(ISSUER) + ".");
@@ -2154,8 +2154,8 @@
       var expiryTs = Math.floor(Date.now() / 1000) + hours * 3600;
       /* Fresh on-chain ownership check — the list may be stale. */
       checkNFTOwnership(n).then(function(r){
-        if (!r.owned) return fail("This wallet doesn't own that NFT right now — the send can't proceed.");
-        if (n.kind === KIND.ERC1155 && amount > r.balance) return fail("The wallet holds " + r.balance.toString() + " copies — the amount exceeds that.");
+        if (!r.owned) return fail("This vault doesn't own that NFT right now — the send can't proceed.");
+        if (n.kind === KIND.ERC1155 && amount > r.balance) return fail("The vault holds " + r.balance.toString() + " copies — the amount exceeds that.");
         return Promise.all([rpc("eth_gasPrice", []), entryPointDeposit()]).then(function(vals){
           var gpHex = vals[0], epDeposit = vals[1];
           var gp = BigInt(gpHex);
@@ -2164,7 +2164,7 @@
           var prefund = (GAS.verification + GAS.call + GAS.preVerification) * maxFee;
           var available = (state.polWei === null ? 0n : state.polWei) + epDeposit;
           if (state.polWei !== null && available < prefund){
-            return fail("The wallet needs about " + fmtUnits(prefund, 18) + " POL available for the EntryPoint gas prefund — it currently holds " + fmtUnits(state.polWei, 18) + " POL plus a " + fmtUnits(epDeposit, 18) + " POL EntryPoint deposit. Top it up via Receive first.");
+            return fail("The vault needs about " + fmtUnits(prefund, 18) + " POL available for the EntryPoint gas prefund — it currently holds " + fmtUnits(state.polWei, 18) + " POL plus a " + fmtUnits(epDeposit, 18) + " POL EntryPoint deposit. Top it up via Receive first.");
           }
           state.reviewedNftOp = { nft: n, to: to, amount: amount, cap: cap, expiryTs: expiryTs, maxFee: maxFee, priority: priority, prefund: prefund };
           var rows = "";
@@ -2173,10 +2173,10 @@
           rows += '<div class="rrow"><span>To</span><span class="mono">' + to + '</span></div>';
           rows += '<div class="rrow"><span>New permit cap</span><span>' + cap.toString() + (n.kind === KIND.ERC721 ? ' token' : (cap === 1n ? ' copy' : ' copies')) + '</span></div>';
           rows += '<div class="rrow"><span>Permit expires</span><span>' + new Date(expiryTs * 1000).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) + '</span></div>';
-          rows += '<div class="rrow"><span>Permit spender</span><span>This wallet</span></div>';
+          rows += '<div class="rrow"><span>Permit spender</span><span>This vault</span></div>';
           rows += '<div class="rrow"><span>Signed by</span><span>WOTS Key ' + info.signing.index + ' → rotates to Key ' + info.next.index + '</span></div>';
           rows += '<div class="rrow"><span>Max gas prefund</span><span>' + fmtUnits(prefund, 18) + ' POL</span></div>';
-          rows += '<div class="hint">Gas is charged on actual use; any prefund excess stays as the wallet\'s EntryPoint deposit for future operations. This wallet charges no fee — the only cost is Polygon gas.</div>';
+          rows += '<div class="hint">Gas is charged on actual use; any prefund excess stays as the vault\'s EntryPoint deposit for future operations. This vault charges no fee — the only cost is Polygon gas.</div>';
           $("nft-review").innerHTML = rows;
           $("nft-review").classList.add("show");
           $("btn-nft-send").disabled = false;
@@ -2233,7 +2233,7 @@
        transfer). A POL swap first trades POL for USDC on Polygon
        through QuickSwap V2 (live getAmountsOut quote, slippage floor),
        then either keeps the USDC here or burns it through CCTP in the
-       same atomic call. The mint is completed off-chain; this wallet
+       same atomic call. The mint is completed off-chain; this vault
        never holds the destination output. Every swap runs under an
        ordinary fungible permit (bound to USDC or to POL) and the
        shared submitUserOp path — no second signing flow.
@@ -2325,12 +2325,12 @@
       $("f-swap-amt-label").textContent = isPol ? "Amount (POL)" : "Amount (USDC)";
       $("f-swap-cap-label").textContent = isPol ? "Permit cap (maximum POL this permit can ever swap)" : "Permit cap (maximum USDC this permit can ever swap)";
       $("swap-permit-hint").textContent = isPol ?
-        "The permit names this wallet as its spender and is bound to POL on first use. It can be revoked at any time from the Permits tab. The issuer account signs the issue transaction; your WOTS key signs the swap itself." :
-        "The permit names this wallet as its spender and is bound to USDC on first use. It can be revoked at any time from the Permits tab. The issuer account signs the issue transaction; your WOTS key signs the swap itself.";
+        "The permit names this vault as its spender and is bound to POL on first use. It can be revoked at any time from the Permits tab. The issuer account signs the issue transaction; your WOTS key signs the swap itself." :
+        "The permit names this vault as its spender and is bound to USDC on first use. It can be revoked at any time from the Permits tab. The issuer account signs the issue transaction; your WOTS key signs the swap itself.";
       var blurb = $("swap-mode-blurb");
-      if (mode === "pol-usdc") blurb.innerHTML = "Your POL is traded for USDC on Polygon through QuickSwap, at the live rate shown when you review. The USDC stays in this wallet — nothing leaves Polygon.";
-      else if (mode === "pol-cross") blurb.innerHTML = "Your POL is traded for USDC on Polygon through QuickSwap, then that USDC is <b>burned</b> and <b>minted on the destination chain</b> to the address you give, after Circle attests the burn — about <b>13–19 minutes</b> for a standard transfer. Both legs run in one atomic call: if either fails, everything reverts and no USDC is left stuck in between. The mint is completed off-chain, and this wallet never holds the destination output.";
-      else blurb.innerHTML = "Your USDC is <b>burned on Polygon</b> and <b>minted on the destination chain</b> to the address you give, after Circle attests the burn — about <b>13–19 minutes</b> for a standard transfer. The mint is completed off-chain, and this wallet never holds the destination output: it never receives or custodies anything on any other chain.";
+      if (mode === "pol-usdc") blurb.innerHTML = "Your POL is traded for USDC on Polygon through QuickSwap, at the live rate shown when you review. The USDC stays in this vault — nothing leaves Polygon.";
+      else if (mode === "pol-cross") blurb.innerHTML = "Your POL is traded for USDC on Polygon through QuickSwap, then that USDC is <b>burned</b> and <b>minted on the destination chain</b> to the address you give, after Circle attests the burn — about <b>13–19 minutes</b> for a standard transfer. Both legs run in one atomic call: if either fails, everything reverts and no USDC is left stuck in between. The mint is completed off-chain, and this vault never holds the destination output.";
+      else blurb.innerHTML = "Your USDC is <b>burned on Polygon</b> and <b>minted on the destination chain</b> to the address you give, after Circle attests the burn — about <b>13–19 minutes</b> for a standard transfer. The mint is completed off-chain, and this vault never holds the destination output: it never receives or custodies anything on any other chain.";
       syncSwapPermitSelect();
       invalidateSwapReview();
     }
@@ -2420,10 +2420,10 @@
       var assetName = isPol ? "POL" : "USDC";
       var amount = parseUnits($("f-swap-amt").value, decimals);
       if (amount === null || amount <= 0n) return fail("Enter a " + assetName + " amount greater than zero, with at most " + decimals + " decimal places.");
-      if (state.pendingDigest && !isZeroHash(state.pendingDigest)) return fail("A previous operation is still pending on this wallet. Clear it in Security → Recovery before swapping again.");
+      if (state.pendingDigest && !isZeroHash(state.pendingDigest)) return fail("A previous operation is still pending on this vault. Clear it in Security → Recovery before swapping again.");
       if (!state.keyFile) return fail("Load your secret key file first (Send tab, step 1).");
       var info = signingKeyInfo();
-      if (!info || !info.signing) return fail("The loaded key file doesn't hold the wallet's current key — see Send tab, step 1.");
+      if (!info || !info.signing) return fail("The loaded key file doesn't hold the vault's current key — see Send tab, step 1.");
       if (!info.next) return fail("The key file has no next key for rotation — generate one in Send tab, step 1 and download the updated file.");
       if (!state.account) return fail("Connect the account first (Send tab, step 2).");
       var permitMode = $("f-swap-permit-mode").value;
@@ -2448,9 +2448,9 @@
       }
       if (isPol){
         if (state.polWei !== null && amount > state.polWei)
-          return fail("Insufficient POL balance — the wallet holds " + fmtUnits(state.polWei, 18) + " POL.");
+          return fail("Insufficient POL balance — the vault holds " + fmtUnits(state.polWei, 18) + " POL.");
       } else if (state.usdcRaw !== null && amount > state.usdcRaw){
-        return fail("Insufficient USDC balance — the wallet holds " + fmtUnits(state.usdcRaw, 6) + " USDC.");
+        return fail("Insufficient USDC balance — the vault holds " + fmtUnits(state.usdcRaw, 6) + " USDC.");
       }
       var bps = null;
       if (isPol){
@@ -2475,7 +2475,7 @@
           var prefund = (GAS.verification + GAS.call + GAS.preVerification) * maxFee;
           var available = (state.polWei === null ? 0n : state.polWei) + epDeposit;
           if (state.polWei !== null && available < prefund + (isPol ? amount : 0n)){
-            return fail("The wallet needs about " + fmtUnits(prefund, 18) + " POL available for the EntryPoint gas prefund" + (isPol ? " plus the " + fmtUnits(amount, 18) + " POL being swapped" : "") + " — it currently holds " + fmtUnits(state.polWei, 18) + " POL plus a " + fmtUnits(epDeposit, 18) + " POL EntryPoint deposit. Top it up via Receive first.");
+            return fail("The vault needs about " + fmtUnits(prefund, 18) + " POL available for the EntryPoint gas prefund" + (isPol ? " plus the " + fmtUnits(amount, 18) + " POL being swapped" : "") + " — it currently holds " + fmtUnits(state.polWei, 18) + " POL plus a " + fmtUnits(epDeposit, 18) + " POL EntryPoint deposit. Top it up via Receive first.");
           }
           state.reviewedSwapOp = { swapMode: swapMode, domain: domain, domainId: domainId, to: to, mintRecipient: mintRecipient, amount: amount, quote: quote, minUsdcOut: minUsdcOut, slippageBps: bps, permitMode: permitMode, permitNonce: permitNonce, cap: cap, expiryTs: expiryTs, maxFee: maxFee, priority: priority, prefund: prefund };
           var rows = "";
@@ -2483,7 +2483,7 @@
             rows += '<div class="rrow"><span>Swap</span><span>' + fmtUnits(amount, 18) + " POL → USDC</span></div>";
             rows += '<div class="rrow"><span>Live rate</span><span>About ' + fmtUnits(quote, 6) + " USDC (QuickSwap, just now)</span></div>";
             rows += '<div class="rrow"><span>Minimum USDC out</span><span>' + fmtUnits(minUsdcOut, 6) + " USDC · after " + slippageLabel(bps) + " slippage</span></div>";
-            if (swapMode === "pol-usdc") rows += '<div class="rrow"><span>To</span><span>This wallet · stays on Polygon</span></div>';
+            if (swapMode === "pol-usdc") rows += '<div class="rrow"><span>To</span><span>This vault · stays on Polygon</span></div>';
             else rows += '<div class="rrow"><span>Then</span><span>Burned on Polygon · minted on ' + domain.name + ' to <span class="mono">' + to + "</span></span></div>";
           } else {
             rows += '<div class="rrow"><span>Swap</span><span>' + fmtUnits(amount, 6) + " USDC</span></div>";
@@ -2493,18 +2493,18 @@
           if (permitMode === "new"){
             rows += '<div class="rrow"><span>New permit cap</span><span>' + fmtUnits(cap, decimals) + " " + assetName + "</span></div>";
             rows += '<div class="rrow"><span>Permit expires</span><span>' + new Date(expiryTs * 1000).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) + "</span></div>";
-            rows += '<div class="rrow"><span>Permit spender</span><span>This wallet</span></div>';
+            rows += '<div class="rrow"><span>Permit spender</span><span>This vault</span></div>';
           } else {
             rows += '<div class="rrow"><span>Under</span><span>Permit #' + permitNonce + " · " + fmtPermitAmount(permit.remaining, permit) + " remaining</span></div>";
           }
           rows += '<div class="rrow"><span>Signed by</span><span>WOTS Key ' + info.signing.index + " → rotates to Key " + info.next.index + "</span></div>";
           rows += '<div class="rrow"><span>Max gas prefund</span><span>' + fmtUnits(prefund, 18) + " POL</span></div>";
           if (swapMode === "pol-usdc"){
-            rows += '<div class="hint">The POL is traded for USDC on Polygon through QuickSwap at the rate above. The swap reverts on-chain if the market moves past your minimum — you never receive less USDC than the minimum shown. The USDC stays in this wallet. This wallet charges no fee — the only cost is Polygon gas.</div>';
+            rows += '<div class="hint">The POL is traded for USDC on Polygon through QuickSwap at the rate above. The swap reverts on-chain if the market moves past your minimum — you never receive less USDC than the minimum shown. The USDC stays in this vault. This vault charges no fee — the only cost is Polygon gas.</div>';
           } else if (swapMode === "pol-cross"){
-            rows += '<div class="hint">The POL is traded for USDC on Polygon, then that USDC is burned and minted on ' + domain.name + " after Circle attests the burn (about 13–19 minutes). Both legs run in one atomic call — if either fails, everything reverts and no USDC is left stuck in between. The mint is completed off-chain — this wallet never holds the destination USDC. This wallet charges no fee — the only cost is Polygon gas.</div>";
+            rows += '<div class="hint">The POL is traded for USDC on Polygon, then that USDC is burned and minted on ' + domain.name + " after Circle attests the burn (about 13–19 minutes). Both legs run in one atomic call — if either fails, everything reverts and no USDC is left stuck in between. The mint is completed off-chain — this vault never holds the destination USDC. This vault charges no fee — the only cost is Polygon gas.</div>";
           } else {
-            rows += '<div class="hint">After the burn, Circle attests it (about 13–19 minutes) and the USDC is minted on ' + domain.name + " to the address above. The mint is completed off-chain — this wallet never holds the destination USDC. This wallet charges no fee — the only cost is Polygon gas.</div>";
+            rows += '<div class="hint">After the burn, Circle attests it (about 13–19 minutes) and the USDC is minted on ' + domain.name + " to the address above. The mint is completed off-chain — this vault never holds the destination USDC. This vault charges no fee — the only cost is Polygon gas.</div>";
           }
           $("swap-review").innerHTML = rows;
           $("swap-review").classList.add("show");
@@ -2572,7 +2572,7 @@
         }, function(){ return { txHash: txHash, usdcOut: null, usdcBurned: null, cctpNonce: null }; });
       }).then(function(done){
         if (op.swapMode === "pol-usdc"){
-          ok.innerHTML = "Swapped " + fmtUnits(op.amount, 18) + " POL for " + (done.usdcOut !== null ? fmtUnits(done.usdcOut, 6) : "about " + fmtUnits(op.quote, 6)) + " USDC under Permit #" + permitNonce + " — the USDC stays in this wallet on Polygon." +
+          ok.innerHTML = "Swapped " + fmtUnits(op.amount, 18) + " POL for " + (done.usdcOut !== null ? fmtUnits(done.usdcOut, 6) : "about " + fmtUnits(op.quote, 6)) + " USDC under Permit #" + permitNonce + " — the USDC stays in this vault on Polygon." +
             ' <a href="https://polygonscan.com/tx/' + done.txHash + '" target="_blank" rel="noopener">View the transaction ↗</a>' +
             " Key " + info.signing.index + " is spent — Key " + info.next.index + " is now current.";
         } else if (op.swapMode === "pol-cross"){
@@ -2652,7 +2652,7 @@
     $("btn-go-create").addEventListener("click", function(){ showLanding("create"); });
     $("btn-go-open").addEventListener("click", function(){ showLanding("open"); });
 
-    /* ---------- Create a second wallet from the wallet view ----------
+    /* ---------- Create a second wallet from the vault view ----------
        Bug found 2026-12-10: once a wallet was open, there was no path back
        to Create — the only Create buttons live inside the hidden landing
        view, and the saved wallet auto-opens on every visit. The user was
@@ -2677,7 +2677,7 @@
       $("btn-create-download").disabled = true;
       $("create-dl-note").textContent = "Generate keys first.";
       $("btn-create-deploy").disabled = true;
-      $("btn-create-deploy").textContent = "Deploy my wallet";
+      $("btn-create-deploy").textContent = "Deploy my vault";
       $("create-account").textContent = createAccountAddr ? ("Connected: " + shortAddr(createAccountAddr)) : "Not connected";
       var err = $("create-err"); err.classList.remove("show"); err.textContent = "";
       $("btn-create-back").hidden = !WALLET;
@@ -2712,7 +2712,7 @@
       chip.className = ok ? "chip ok" : "chip bad";
       chip.textContent = ok ? "Self-check passed" : "Self-check FAILED — do not deploy";
       $("btn-create-download").disabled = !ok;
-      $("create-dl-note").textContent = ok ? "Download the file before deploying — without it the wallet cannot sign." : "Key generation failed its self-check.";
+      $("create-dl-note").textContent = ok ? "Download the file before deploying — without it the vault cannot sign." : "Key generation failed its self-check.";
       $("btn-create-deploy").disabled = true;
     });
 
@@ -2733,7 +2733,7 @@
       out.nextKeys = [nk];
       var blob = new Blob([JSON.stringify(out, null, 2)], { type: "application/json" });
       var a = document.createElement("a");
-      /* Name carries the Key 0 hash prefix so files from different wallets
+      /* Name carries the Key 0 hash prefix so files from different vaults
          are distinguishable in Downloads (bug found 2026-12-11). */
       a.href = URL.createObjectURL(blob); a.download = "wots-key-0-" + bytesToHex(createKeys.key0.pkHash).slice(0, 8) + ".json";
       document.body.appendChild(a); a.click(); document.body.removeChild(a);
@@ -2747,7 +2747,7 @@
     /* ---------- Create: step 3 — connect + deploy via the factory ---------- */
     $("btn-create-connect").addEventListener("click", function(){
       var err = $("create-err"); err.classList.remove("show");
-      if (!factoryLive()){ err.textContent = "The factory is not live yet — the Office has not deployed it. You can still open an existing wallet below."; err.classList.add("show"); return; }
+      if (!factoryLive()){ err.textContent = "The factory is not live yet — the Office has not deployed it. You can still open an existing vault below."; err.classList.add("show"); return; }
       if (typeof window.ethereum === "undefined"){ err.textContent = "No browser wallet found — open this page in a browser with MetaMask installed."; err.classList.add("show"); return; }
       window.ethereum.request({ method: "eth_requestAccounts" }).then(function(accounts){
         if (!accounts || !accounts.length) throw new Error("no account");
@@ -2779,7 +2779,7 @@
     $("btn-create-deploy").addEventListener("click", function(){
       var err = $("create-err"); err.classList.remove("show");
       if (!createKeys) return;
-      if (!createDownloaded){ err.textContent = "Download the key file first — without it the wallet cannot sign."; err.classList.add("show"); return; }
+      if (!createDownloaded){ err.textContent = "Download the key file first — without it the vault cannot sign."; err.classList.add("show"); return; }
       if (!createAccountAddr){ err.textContent = "Connect MetaMask first."; err.classList.add("show"); return; }
       var btn = $("btn-create-deploy"); btn.disabled = true; btn.textContent = "Deploying…";
       var data = callData("createWallet(bytes32,bytes32)", createKeys.key0.pkHash, createKeys.recoveryKeyHash);
@@ -2814,26 +2814,26 @@
       }).catch(function(e){
         err.textContent = "Deploy failed: " + (e && e.message ? e.message : e);
         err.classList.add("show");
-        btn.disabled = false; btn.textContent = "Deploy my wallet";
+        btn.disabled = false; btn.textContent = "Deploy my vault";
       });
     });
 
-    /* ---------- Open an existing wallet ---------- */
+    /* ---------- Open an existing vault ---------- */
     $("btn-open-wallet").addEventListener("click", function(){
       var err = $("open-err"); err.classList.remove("show");
       var w = $("in-open-wallet").value.trim(), r = $("in-open-registry").value.trim();
       if (!isAddress(w) || !isAddress(r)){ err.textContent = "Enter both addresses (0x + 40 hex characters each)."; err.classList.add("show"); return; }
-      err.textContent = "Checking on-chain that this registry belongs to this wallet…"; err.classList.add("show");
+      err.textContent = "Checking on-chain that this registry belongs to this vault…"; err.classList.add("show");
       rpc("eth_call", [{ to: w, data: callData("permitRegistry()") }, "latest"]).then(function(regHex){
         var onChainReg = "0x" + regHex.slice(-40);
-        if (!sameAddr(onChainReg, r)) throw new Error("That registry does not belong to that wallet (on-chain permitRegistry() reads " + onChainReg + ").");
+        if (!sameAddr(onChainReg, r)) throw new Error("That registry does not belong to that vault (on-chain permitRegistry() reads " + onChainReg + ").");
         return rpc("eth_call", [{ to: r, data: callData("wallet()") }, "latest"]);
       }).then(function(walHex){
         var onChainWal = "0x" + walHex.slice(-40);
-        if (!sameAddr(onChainWal, w)) throw new Error("That wallet does not point back at that registry (on-chain wallet() reads " + onChainWal + ").");
+        if (!sameAddr(onChainWal, w)) throw new Error("That vault does not point back at that registry (on-chain wallet() reads " + onChainWal + ").");
         err.classList.remove("show");
         setActiveWallet(w, r, true);
-        showToast("Wallet opened");
+        showToast("Vault opened");
       }).catch(function(e){
         err.textContent = "Couldn't open that pair: " + (e && e.message ? e.message : e);
         err.classList.add("show");
@@ -2841,23 +2841,23 @@
     });
     $("btn-forget-saved").addEventListener("click", function(){
       try { localStorage.removeItem(SAVED_KEY); } catch (e) {}
-      $("open-saved-note").textContent = "Saved wallet forgotten on this device.";
-      showToast("Saved wallet forgotten");
+      $("open-saved-note").textContent = "Saved vault forgotten on this device.";
+      showToast("Saved vault forgotten");
     });
 
     /* ---------- Landing state on load ---------- */
     (function initLanding(){
       var note = $("landing-factory-note");
       if (factoryLive()){
-        note.textContent = "Factory live at " + FACTORY_ADDRESS + " — creating a wallet deploys your own pair on Polygon.";
+        note.textContent = "Factory live at " + FACTORY_ADDRESS + " — creating a vault deploys your own pair on Polygon.";
       } else {
-        note.textContent = "Factory not deployed yet — creating a wallet unlocks once the Office deploys it. Opening an existing wallet works now.";
+        note.textContent = "Factory not deployed yet — creating a vault unlocks once the Office deploys it. Opening an existing vault works now.";
         $("btn-go-create").disabled = false; /* still openable: the panel explains the blocker */
       }
       var saved = null;
       try { saved = JSON.parse(localStorage.getItem(SAVED_KEY) || "null"); } catch (e) {}
       if (saved && isAddress(saved.wallet) && isAddress(saved.registry)){
-        $("open-saved-note").textContent = "Saved on this device: " + shortAddr(saved.wallet) + " — opening it now. Use “Forget saved wallet” to stop auto-opening it.";
+        $("open-saved-note").textContent = "Saved on this device: " + shortAddr(saved.wallet) + " — opening it now. Use “Forget saved vault” to stop auto-opening it.";
         setActiveWallet(saved.wallet, saved.registry, false);
       } else {
         showLanding("create");
