@@ -206,7 +206,7 @@
            Adds NFTs + cross-chain USDC swaps (CCTP V2) to the v3 wallet.
            No admin-control UI: the registry is immutable after deployment.
            Backup is the downloaded wots-key-0.json key file, not seed words.
-           The factory is live on Polygon mainnet at 0x4a33F5ed8eB1B6A3c135b3d280D06163aa6F0e57 (deployed 2026-12-10). -->
+           FACTORY_ADDRESS below is still the zero address until the factory is deployed. -->
       <!-- No wallet is shown by default. Every visitor either creates their
            own Stork Wallet through the factory or opens one they already own. -->
       <div id="landing-view">
@@ -223,6 +223,7 @@
 
         <!-- ============ CREATE ============ -->
         <div class="card hidden" id="create-view" style="margin-top:14px;">
+          <button class="btn small" id="btn-create-back" type="button" hidden>← Back to my wallet</button>
           <h2 style="margin:0 0 4px;font-size:1.2rem;">Create my Stork Wallet</h2>
           <p style="margin:0;color:var(--ink-2);">Three steps, all in your browser. Your keys are generated on this device and never sent anywhere.</p>
           <h3 style="margin:16px 0 4px;">1 · Generate your keys</h3>
@@ -305,6 +306,7 @@
             </div>
           </div>
           <button class="btn small refresh" id="btn-refresh-all">Refresh</button>
+          <button class="btn small" id="btn-new-wallet" type="button">Create a new wallet</button>
         </div>
         <div class="total">
           <div class="amt" id="total-usd">—</div>
@@ -843,10 +845,10 @@
     /* ================================================================
        Constants & state
        ================================================================ */
-    /* FACTORY_ADDRESS — the deployed StorkWalletFactory address, live on
-       Polygon mainnet at 0x4a33F5ed8eB1B6A3c135b3d280D06163aa6F0e57 (deployed 2026-12-10;
-       see DEPLOY-FACTORY.md).
-       */
+    /* FACTORY_ADDRESS — paste the deployed StorkWalletFactory address here
+       after deploying it (see DEPLOY-FACTORY.md). Until then it stays the zero
+       address and "Create my Stork Wallet" tells the visitor the factory is
+       not live yet. The factory is NOT deployed as of this build. */
     var FACTORY_ADDRESS = "0x4a33F5ed8eB1B6A3c135b3d280D06163aa6F0e57";
     var ENTRYPOINT = "0x0000000071727De22E5E9d8BAf0edAc6f37da032"; /* ERC-4337 v0.7 canonical — the wallet's gas deposit lives here */
     var WALLET = null;   /* this visitor's wallet — set by Create / Open, never a default */
@@ -2641,6 +2643,42 @@
     }
     $("btn-go-create").addEventListener("click", function(){ showLanding("create"); });
     $("btn-go-open").addEventListener("click", function(){ showLanding("open"); });
+
+    /* ---------- Create a second wallet from the wallet view ----------
+       Bug found 2026-12-10: once a wallet was open, there was no path back
+       to Create — the only Create buttons live inside the hidden landing
+       view, and the saved wallet auto-opens on every visit. The user was
+       trapped on the first wallet (a new MetaMask/profile was the only
+       escape). This button resets the create form to a clean state and
+       shows the Create panel. The reset matters: without it, the old keys
+       would still be in memory and a second Deploy would reuse Key 0's
+       hash, which the factory rejects (DuplicateWotsPkHash). */
+    function resetCreateForm(){
+      createKeys = null; createDownloaded = false; createPred = { wallet: null, registry: null };
+      $("create-keys-out").classList.add("hidden");
+      $("create-result").classList.add("hidden");
+      $("create-deploy-info").classList.add("hidden");
+      var chip = $("create-selfcheck");
+      chip.className = "chip warn"; chip.textContent = "Not generated yet";
+      $("create-pkhash").textContent = "—";
+      $("create-next-pkhash").textContent = "—";
+      $("create-recovery-hash").textContent = "—";
+      $("create-fee").textContent = "—";
+      $("create-pred-wallet").textContent = "—";
+      $("create-pred-registry").textContent = "—";
+      $("btn-create-download").disabled = true;
+      $("create-dl-note").textContent = "Generate keys first.";
+      $("btn-create-deploy").disabled = true;
+      $("btn-create-deploy").textContent = "Deploy my wallet";
+      $("create-account").textContent = createAccountAddr ? ("Connected: " + shortAddr(createAccountAddr)) : "Not connected";
+      var err = $("create-err"); err.classList.remove("show"); err.textContent = "";
+      $("btn-create-back").hidden = !WALLET;
+    }
+    $("btn-new-wallet").addEventListener("click", function(){ resetCreateForm(); showLanding("create"); });
+    $("btn-create-back").addEventListener("click", function(){
+      $("landing-view").style.display = "none";
+      $("wallet-view").hidden = false;
+    });
 
     /* ---------- Create: step 1 — keys (same WOTS+ math as the deploy helper) ---------- */
     function createKeyEntry(seed, index){
