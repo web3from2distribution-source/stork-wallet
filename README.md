@@ -1,3 +1,5 @@
+> WARNING: Unaudited prototype, test amounts only. Deployed generation predates rulings 1-14/50; not exact-match verified for real funds. See SECURITY_RULINGS.md.
+
 # Stork Wallet (Beta)
 
 Stork Wallet is a post-quantum vault for the EVM — built to be visited like a bank, not spent from like a pocket wallet.
