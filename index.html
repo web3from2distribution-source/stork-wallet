@@ -234,7 +234,6 @@
           <div id="create-keys-out" class="hidden">
             <div class="srow"><span class="k">Key 0 hash</span><span class="v mono" id="create-pkhash">—</span></div>
             <div class="srow"><span class="k">Key 1 hash (next)</span><span class="v mono" id="create-next-pkhash">—</span></div>
-            <div class="srow"><span class="k">Recovery key hash</span><span class="v mono" id="create-recovery-hash">—</span></div>
           </div>
           <h3 style="margin:16px 0 4px;">2 · Back up the key file</h3>
           <p class="hint">The downloaded file <b>is</b> the keys to the vault. Store it offline and never share it. Without it, the vault cannot sign again.</p>
@@ -577,12 +576,6 @@
         <div class="stepcard" style="margin-top:14px;">
           <h3>Recovery</h3>
           <p>If an operation is signed but never settles, the vault holds a pending operation. The identity recovery — kept offline, separate from your signing keys — clears it and installs a fresh key. Its hash is committed on-chain; the secret itself never is.</p>
-          <div id="recovery-action" style="display:none;">
-            <label class="flabel" for="in-recovery-secret">Recovery secret (bytes32)</label>
-            <input class="finput mono" id="in-recovery-secret" type="text" placeholder="0x…" autocomplete="off" spellcheck="false" />
-            <p class="hint">The replacement key is the next key from your loaded key file, or a fresh key generated here — if one is generated, download the updated key file when prompted, or that key is lost.</p>
-            <div class="btnrow" style="margin-top:10px;">
-              <button class="btn danger" id="btn-recover">Clear stuck operation &amp; install fresh key</button>
             </div>
             <div class="err-text" id="recover-err"></div>
             <div class="ok-text" id="recover-ok"></div>
@@ -859,9 +852,7 @@
     var ENTRY    = "0x0000000071727De22E5E9d8BAf0edAc6f37da032";
     var USDC     = "0x3c499c542cEF5E3811e1192ce70d8cC03d5c3359";
     /* QuickRemoved-path V2 Router + WPOL — the POL removed-path leg. Same addresses as
-       the vault contract hardcodes (QUICKREMOVED-PATH_V2_ROUTER, WPOL); the
        app only ever reads the router (getAmountsOut), never trades. */
-    var QUICKREMOVED-PATH_ROUTER = "0xa5E0829CaCEd8fFDD4De3c43696c57F7D7A678ff";
     var WPOL = "0x0d500B1d8E8eF31E21C99d1Db9A6444d3ADf1270";
     /* Permit kinds (DBPreceptPermitRegistry.PermitKind): 0 = Fungible, 1 = ERC721, 2 = ERC1155 */
     var KIND = { Fungible: 0, ERC721: 1, ERC1155: 2 };
@@ -887,14 +878,12 @@
 
     var state = {
       polWei: null, usdcRaw: null, polPrice: null, epDeposit: null,
-      wotsIndex: null, curPkHash: null, identityKeyHash: null, pendingDigest: null,
       issuer: null, nextNonce: null,
       permits: [],            /* decoded registry permits */
       tokens: [               /* sendable / listed assets */
         { id: "POL",  symbol: "POL",  name: "Polygon",  decimals: 18, asset: NATIVE_POL, erc20: null },
         { id: "USDC", symbol: "USDC", name: "USD Coin", decimals: 6,  asset: USDC,       erc20: USDC }
       ],
-      keyFile: null,          /* { keys:[{index, seed, sk, pkHash}], identityRecovery, raw } */
       account: null,          /* connected issuer/submitter account */
       reviewedOp: null,       /* built + reviewed payment awaiting send */
       nfts: [],               /* added NFTs: {contract, tokenId, kind, owned, balance} — this session only */
@@ -1148,14 +1137,12 @@
       var jobs = [
         callJob(WALLET, callData("currentWotsPkHash()")),
         callJob(WALLET, callData("wotsIndex()")),
-        callJob(WALLET, callData("identityKeyHash()")),
         callJob(WALLET, callData("pendingOperationDigest()")),
         callJob(REGISTRY, callData("issuer()"))
       ];
       runAll(jobs).then(function(r){
         if (typeof r[0] !== "undefined") state.curPkHash = r[0];
         if (typeof r[1] !== "undefined") state.wotsIndex = Number(wordAt(r[1], 0));
-        if (typeof r[2] !== "undefined") state.identityKeyHash = r[2];
         if (typeof r[3] !== "undefined") state.pendingDigest = r[3];
         if (typeof r[4] !== "undefined"){ state.issuer = addrAt(r[4], 0); ISSUER = state.issuer; }
         renderSecurity();
@@ -1177,15 +1164,9 @@
       if (state.issuer) $("sec-addr-issuer").textContent = state.issuer;
       if (state.wotsIndex !== null) $("sec-key-index").textContent = "Key " + state.wotsIndex + " of the one-time key chain";
       if (state.curPkHash) $("sec-key-hash").textContent = state.curPkHash.slice(0, 14) + "…" + state.curPkHash.slice(-10);
-      if (state.identityKeyHash) $("sec-recovery-hash").textContent = state.identityKeyHash.slice(0, 14) + "…" + state.identityKeyHash.slice(-10);
       if (state.pendingDigest !== null && typeof state.pendingDigest !== "undefined"){
         var pending = !isZeroHash(state.pendingDigest);
         $("sec-pending").textContent = pending ? "Stuck — recovery available below" : "None";
-        $("recovery-action").style.display = pending ? "block" : "none";
-        $("recovery-none").style.display = pending ? "none" : "block";
-        if (pending && state.keyFile && state.keyFile.identityRecovery) $("in-recovery-secret").value = state.keyFile.identityRecovery;
-      }
-      updateKeyStatus();
     }
 
     /* ================================================================
@@ -1518,7 +1499,6 @@
         keys.push(keyFromEntry(e, typeof e.keyIndex === "number" ? e.keyIndex : keys.length));
       });
       keys.sort(function(a, b){ return a.index - b.index; });
-      return { keys: keys, identityRecovery: obj.identityRecovery || null, raw: obj };
     }
     function signingKeyInfo(){
       if (!state.keyFile || !state.curPkHash) return null;
@@ -1561,7 +1541,6 @@
         err.classList.add("show");
         $("btn-gen-next").style.display = "inline-flex";
       }
-      if (state.keyFile.identityRecovery && !$("in-recovery-secret").value) $("in-recovery-secret").value = state.keyFile.identityRecovery;
     }
     function buildUpdatedKeyFile(){
       var raw = state.keyFile.raw || { warning: "SECRET KEY MATERIAL - NEVER COMMIT, NEVER SHARE, BACK UP OFFLINE" };
@@ -1575,8 +1554,6 @@
       }
       var e0 = entryFor(state.keyFile.keys[0]);
       Object.keys(e0).forEach(function(k){ out[k] = e0[k]; });
-      if (state.keyFile.identityRecovery) out.identityRecovery = state.keyFile.identityRecovery;
-      if (state.identityKeyHash) out.identityKeyHash = state.identityKeyHash;
       out.nextKeys = state.keyFile.keys.slice(1).map(function(k){ var o = entryFor(k); o.keyIndex = k.index; return o; });
       return out;
     }
@@ -1913,10 +1890,8 @@
       var err = $("recover-err"), ok = $("recover-ok");
       err.classList.remove("show"); ok.classList.remove("show");
       function fail(msg){ err.textContent = msg; err.classList.add("show"); }
-      var secret = $("in-recovery-secret").value.trim();
       if (!/^0x[0-9a-fA-F]{64}$/.test(secret)) return fail("Enter the 32-byte identity recovery (0x followed by 64 hex characters).");
       var secretBytes = hexToBytes(secret);
-      if (state.identityKeyHash && bytesToHex(keccak256(secretBytes)) !== state.identityKeyHash.replace(/^0x/, "").toLowerCase())
         return fail("That secret doesn't match the recovery key hash committed on-chain.");
       if (!state.account) return fail("Connect an account first (Send tab, step 2) — recovery can be submitted by any account, but it still needs a signer to pay the gas.");
       var info = signingKeyInfo();
@@ -1933,11 +1908,8 @@
         "The pending operation will be cleared and Key " + replacement.index + " installed as the vault's current key." +
         (generated ? " A fresh key was generated for this — after it succeeds, the updated key file downloads automatically. Without that file, the new key is lost and the vault cannot sign again." : ""),
         "Clear & install key", function(){
-          sendTxAndWait(WALLET, callData("replaceStuckOperation(bytes32,bytes32)", secretBytes, replacement.pkHash)).then(function(res){
             if (res.receipt.status !== "0x1") throw new Error("Transaction failed on-chain (" + res.txHash + ")");
             if (generated){
-              if (!state.keyFile) state.keyFile = { keys: [], identityRecovery: secret, raw: { warning: "SECRET KEY MATERIAL - NEVER COMMIT, NEVER SHARE, BACK UP OFFLINE" } };
-              if (!state.keyFile.identityRecovery) state.keyFile.identityRecovery = secret;
               state.keyFile.keys.push(replacement);
               state.keyFile.keys.sort(function(a, b){ return a.index - b.index; });
               downloadKeyFile();
@@ -2284,7 +2256,6 @@
           uint256Bytes(polWei), uint256Bytes(64),
           uint256Bytes(2), addrBytes(WPOL), addrBytes(USDC)
         ));
-      return rpc("eth_call", [{ to: QUICKREMOVED-PATH_ROUTER, data: data }, "latest"]).then(function(res){
         /* getAmountsOut returns a uint256[] of exactly two amounts, ABI-encoded
            as four 256-bit words (offset, length, amounts[0], amounts[1]).
            Anything shorter, longer, or malformed is not a quote — and a zero
@@ -2610,7 +2581,6 @@
        v2 — Landing: Create / Open. No wallet is shown by default.
        ================================================================ */
     var SAVED_KEY = "stork-wallet-v2";
-    var createKeys = null;      /* {key0, key1, identityRecovery, identityKeyHash} */
     var createDownloaded = false;
     var createFeeWei = 0n;
     var createPred = { wallet: null, registry: null };
@@ -2626,7 +2596,6 @@
     function setActiveWallet(wallet, registry, save){
       WALLET = wallet; REGISTRY = registry; ISSUER = null;
       state.keyFile = null; state.account = createAccountAddr || state.account;
-      state.wotsIndex = null; state.curPkHash = null; state.identityKeyHash = null;
       state.pendingDigest = null; state.issuer = null; state.permits = [];
       state.nfts = []; state.reviewedNftOp = null; state.reviewedRemoved-pathOp = null;
       qrMade = false;
@@ -2671,7 +2640,6 @@
       chip.className = "chip warn"; chip.textContent = "Not generated yet";
       $("create-pkhash").textContent = "—";
       $("create-next-pkhash").textContent = "—";
-      $("create-recovery-hash").textContent = "—";
       $("create-fee").textContent = "—";
       $("create-pred-wallet").textContent = "—";
       $("create-pred-registry").textContent = "—";
@@ -2697,18 +2665,15 @@
     $("btn-create-gen").addEventListener("click", function(){
       var k0 = createKeyEntry(randomSeed(), 0);
       var k1 = createKeyEntry(randomSeed(), 1);
-      var rec = randomSeed();
-      var recHash = keccak256(rec);
       /* Self-check: sign a test hash with Key 0 and verify it with the exact
          math WOTSVerifier.sol runs on-chain. Must pass before deploying. */
       var testMsg = keccak256(utf8("stork-wallet-self-check"));
       var ok = wotsVerify(testMsg, wotsSign(k0.sk, testMsg), k0.pkHash);
-      createKeys = { key0: k0, key1: k1, identityRecovery: rec, identityKeyHash: recHash };
+      createKeys = { key0: k0, key1: k1 };
       createDownloaded = false;
       $("create-keys-out").classList.remove("hidden");
       $("create-pkhash").textContent = "0x" + bytesToHex(k0.pkHash);
       $("create-next-pkhash").textContent = "0x" + bytesToHex(k1.pkHash);
-      $("create-recovery-hash").textContent = "0x" + bytesToHex(recHash);
       var chip = $("create-selfcheck");
       chip.className = ok ? "chip ok" : "chip bad";
       chip.textContent = ok ? "Self-check passed" : "Self-check FAILED — do not deploy";
@@ -2728,8 +2693,6 @@
       if (!createKeys) return;
       var out = keyEntryForFile(createKeys.key0);
       out.warning = "SECRET KEY MATERIAL - NEVER COMMIT, NEVER SHARE, BACK UP OFFLINE";
-      out.identityRecovery = "0x" + bytesToHex(createKeys.identityRecovery);
-      out.identityKeyHash = "0x" + bytesToHex(createKeys.identityKeyHash);
       var nk = keyEntryForFile(createKeys.key1); nk.keyIndex = 1;
       out.nextKeys = [nk];
       var blob = new Blob([await storkEncryptKeyFile(out)], { type: "application/json" });
@@ -2783,7 +2746,6 @@
       if (!createDownloaded){ err.textContent = "Download the key file first — without it the vault cannot sign."; err.classList.add("show"); return; }
       if (!createAccountAddr){ err.textContent = "Connect MetaMask first."; err.classList.add("show"); return; }
       var btn = $("btn-create-deploy"); btn.disabled = true; btn.textContent = "Deploying…";
-      var data = callData("createWallet(bytes32,bytes32)", createKeys.key0.pkHash, createKeys.identityKeyHash);
       window.ethereum.request({ method: "eth_sendTransaction", params: [{
         from: createAccountAddr, to: FACTORY_ADDRESS,
         value: "0x" + bytesToHex(uint256Bytes(createFeeWei)), data: data
@@ -2808,7 +2770,7 @@
            setting them before was wiped on open (bug found 2026-12-11). */
         $("btn-create-open").onclick = function(){
           setActiveWallet(wallet, registry, true);
-          state.keyFile = { keys: [createKeys.key0, createKeys.key1], identityRecovery: "0x" + bytesToHex(createKeys.identityRecovery), raw: null };
+          state.keyFile = { keys: [createKeys.key0, createKeys.key1], raw: null };
           updateKeyStatus();
         };
         showToast("Your Stork Wallet is live");
