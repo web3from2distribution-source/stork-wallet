@@ -1,3 +1,24 @@
 {
-"status":"NOT_DEPLOYED","generation":"split-factory-51A","factory":"NOT_DEPLOYED","verification":"NOT_SUBMITTED","audit":"NOT_AUDITED"
+  "status": "NOT_DEPLOYED",
+  "generation": "split-factory-51A",
+  "factory": "NOT_DEPLOYED",
+  "deployable": false,
+  "chainId": null,
+  "addresses": {
+    "factory": null,
+    "walletDeployer": null,
+    "registryDeployer": null,
+    "verifier": null,
+    "entryPoint": null,
+    "identityModule": null,
+    "signingQueue": null,
+    "storageLedger": null
+  },
+  "sourceCommit": null,
+  "compilerSettings": null,
+  "runtimeHashes": null,
+  "verification": "NOT_SUBMITTED",
+  "exactMatch": "PENDING_AUTHORITATIVE_SOURCES_AND_ARTIFACTS",
+  "audit": "NOT_AUDITED",
+  "release": "NOT_AUTHORIZED"
 }

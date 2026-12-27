@@ -1,17 +1,21 @@
-# Site rulings status
+# Security and release status (NOT_DEPLOYED)
 
-8B: upfront warning banner in index.html. 4A: Google Fonts removed (system fonts); qrcode-generator 1.4.4 vendored at vendor/qrcode.min.js sha256 bb2365e4902f4f84852cf4025e6f6a60325a682aeafa43fb63b7fc8f098d1ef2 (20768 bytes); CSP meta added (inline script still requires unsafe-inline - remaining gap, do not claim strict CSP); key-file download is now password-encrypted AES-256-GCM/PBKDF2-SHA256 310k and import decrypts it; no plaintext seed/secret download in that flow.
+This source is for public scrutiny only. No contract deployment, wallet connection, signing, transaction, gas spend, verification submission, audit claim, or real-fund use is authorized.
 
-PARTIAL/BLOCKERS: app still calls the deployed old-generation factory/createWallet and old permit/signing flows; it does not yet implement new-generation successor commitment, WOTS issuer auth, pinned permits, or syncState()/issuerSyncState() automatic sync (5A/1/2/6 client side) because the new generation is not deployed and factory exceeds EIP-170 (contract LOOPHOLES.md 51). Removed-path UI remains in code but is excluded from launch core under 12C (NFT custody only) and must not be offered at launch. MetaMask is create/open/pay only, never issuer/recovery root (50B/2A). 9A/13C/14B/50A Information Bank identity, BAV storage subscription, biometric recovery (7 of 21, >=2 Body) are not implemented; enrollment minimum open. 10A exact-match PolygonScan verification and 11A proof at exact HEAD required before real-fund/verified claims.
+## Fail-closed application behavior
 
-## Rulings 15-34/50/60 2026-12-26
-Panel added; contracts modules c7e82a5. App ABI/UI partial until loophole51. No deploy/signing/connection.
+The browser UI has no configured RPC endpoint or trusted deployment address. Its prior Polygon factory, verifier, EntryPoint, token, issuer, and registry references are historical and are not used as trust anchors. Saved vaults are not auto-opened. The UI's transaction, permit, recovery, and UserOperation paths reject while the deployment status is `NOT_DEPLOYED`; the WOTS spend signer is guarded before use. Any remaining local key-generation self-check is isolated and does not submit or authorize an operation.
 
-## Rulings 36-48/51A
-Split factory contracts 6c312f0, NOT_DEPLOYED, audit/exact-match gates open, app ABI createWallet 4-arg.
+## Unresolved trust and implementation work
 
-## 35B/49A
-Fresh start: old deployed generation is test-only historical, not current truth. ESTP9 engine itself, plain source public, app very limited logic elsewhere. NOT_DEPLOYED.
+- Exact release source commit, compiler settings, constructor arguments, deployment addresses, runtime hashes, and exact-match packs for split-factory-51A are unknown. The app must remain disabled until authoritative values and verified source artifacts are supplied.
+- The public contract repository contains the split-factory design, but its current size-check script excludes artifacts whose file path contains `Deploy`; the deployer contracts are therefore not covered by its EIP-170 gate. See `CONTRACT_PREP.md`.
+- Trust-anchor UI no longer treats user-entered labels as proof of distinct hardware keys. Hardware-key attestation, issuer-signed mobile ID/ePassport verification, live-face challenge, and platform trust-anchor wiring are not implemented. No identity/authenticity claim is established.
+- New-generation successor commitment, issuer authentication, pinned permits, and automatic state synchronization are not implemented in this UI.
+- BAV storage/enrollment/content/migration are not implemented here. Current price: $0.45/GB/year, round up to the MB, $0.01 minimum, no refund, tax included, renewal prospective. No monthly rate is current.
+- CSP still permits inline scripts. This is a known hardening gap; do not claim strict CSP.
+- Independent audit, exact-head proof, legal review, and human release decisions remain open.
 
-## 64A correction
-Ruling 64A supersedes 64A+B; no vendor at all. On-device only: State ID authenticity, live face, fresh challenge, no raw retention. No external verifier authority or attestation path. Cross-reference: wots-post-quantum-evm-wallet RULINGS_58_60.md and src/modules/RulingsModules.sol at 9667745 (StateIdAttestation64 removed). Partial plain: app has no on-device State ID authenticity/live-face implementation yet, so no authenticity claim is proved. Roster65 not decided. NOT_DEPLOYED; no deploy/gas/signing/wallet/verification submission/Luna release.
+## Historical record precedence
+
+Rulings 78A-80 (`docs/RULINGS-78A-80.md`) are the current preparation boundary. Older deployment claims, addresses, transaction references, test reports, and review packages are historical only and superseded as current status by `NOT_DEPLOYED`. See `ARCHIVE_STATUS.md`.

@@ -7,4 +7,11 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: {node-version: 20}
-      - run: python3 tools/proof_check.py
+      - name: Verify NOT_DEPLOYED proof gates
+        run: python3 tools/proof_check.py
+      - name: Verify exact-match pack disposition
+        run: python3 tools/verify_packs.py
+      - name: Run deployment-gate tests
+        run: python3 -m unittest discover -s tests -v
+      - name: Check UI JavaScript syntax
+        run: python3 tools/check_ui_scripts.py
