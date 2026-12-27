@@ -12,3 +12,6 @@ Split factory contracts 6c312f0, NOT_DEPLOYED, audit/exact-match gates open, app
 
 ## 35B/49A
 Fresh start: old deployed generation is test-only historical, not current truth. ESTP9 engine itself, plain source public, app very limited logic elsewhere. NOT_DEPLOYED.
+
+## 64A correction
+Ruling 64A supersedes 64A+B; no vendor at all. On-device only: State ID authenticity, live face, fresh challenge, no raw retention. No external verifier authority or attestation path. Cross-reference: wots-post-quantum-evm-wallet RULINGS_58_60.md and src/modules/RulingsModules.sol at 9667745 (StateIdAttestation64 removed). Partial plain: app has no on-device State ID authenticity/live-face implementation yet, so no authenticity claim is proved. Roster65 not decided. NOT_DEPLOYED; no deploy/gas/signing/wallet/verification submission/Luna release.
