@@ -6,3 +6,6 @@ PARTIAL/BLOCKERS: app still calls the deployed old-generation factory/createWall
 
 ## Rulings 15-34/50/60 2026-12-26
 Panel added; contracts modules c7e82a5. App ABI/UI partial until loophole51. No deploy/signing/connection.
+
+## Rulings 36-48/51A
+Split factory contracts 6c312f0, NOT_DEPLOYED, audit/exact-match gates open, app ABI createWallet 4-arg.
