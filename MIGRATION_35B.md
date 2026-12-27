@@ -1,5 +1,5 @@
-# 35B guided migration (supersedes 35A)
+# 35B guided migration — historical, superseded by NOT_DEPLOYED rulings 78A-80
 
-Warning plain: old generation has known flaws, predates decided rulings, unaudited, test-only historical. Do not add real funds.
+This is a historical proposal only. Do not execute it: migration is not authorized, no new generation is deployed, and no wallet action, signing, transaction, or gas spend is permitted.
 
-Guided old-to-new: 1 enroll identity first; 2 create new vault only after NOT_DEPLOYED gate lifts by Mr Redd release; 3 export documents encrypted, verify commitments; 4 move funds in small test amount, verify new epoch/permit, then remainder; 5 revoke old permits/sessions; 6 keep old records read-only for audit. No signing or migration is performed by this guide today.
+The draft's enrollment, vault creation, fund transfer, permit revocation, and record-retention sequence is not an implementation or approved runbook. Preconditions, source identity, trust anchors, and release authorization remain unresolved. No signing or migration has been performed or is authorized.

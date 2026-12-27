@@ -1,0 +1,9 @@
+{
+  "status": "BLOCKED",
+  "sourceRepository": "web3from2distribution-source/wots-post-quantum-evm-wallet",
+  "sourceRevision": null,
+  "pack": null,
+  "sourceHashes": null,
+  "bytecodeHashes": null,
+  "reason": "The authoritative split-factory source/build artifacts are not part of this checkout; archived packs are for the historical monolithic generation. No exact-match claim or hash is available."
+}
