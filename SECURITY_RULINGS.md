@@ -10,5 +10,5 @@ Panel added; contracts modules c7e82a5. App ABI/UI partial until loophole51. No 
 ## Rulings 36-48/51A
 Split factory contracts 6c312f0, NOT_DEPLOYED, audit/exact-match gates open, app ABI createWallet 4-arg.
 
-## 35A/49A
+## 35B/49A
 Fresh start: old deployed generation is test-only historical, not current truth. ESTP9 engine itself, plain source public, app very limited logic elsewhere. NOT_DEPLOYED.
