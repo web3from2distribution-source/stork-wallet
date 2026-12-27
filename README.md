@@ -12,11 +12,11 @@ It is a smart-account vault that replaces ECDSA with hash-based WOTS+ one-time s
 
 ## Status: Beta — partially tested
 
-This is an unaudited prototype, partially tested, waiting while Bolted Audio Vault finishes first. First verified USDC spend with key rotation (wotsIndex 0 to 1, block 98871048). Swap and NFT use excluded from launch core; NFT custody only; source verification and audit unfinished. Use test amounts only. Do not put real funds in it until the audit gate is done.
+This is an unaudited prototype, partially tested, waiting while Bolted Audio Vault finishes first. First verified USDC spend with key rotation (wotsIndex 0 to 1, block 98871048). Removed-path and NFT use excluded from launch core; NFT custody only; source verification and audit unfinished. Use test amounts only. Do not put real funds in it until the audit gate is done.
 
 ## What it holds
 
-Native POL and any ERC20 token on Polygon (starting with native USDC) — funds meant to sit idle under vault discipline, not to move constantly. Every spend is permit-gated. It does not do arbitrary contract calls or DeFi. NFT sends and swaps are supported via permit-gated paths.
+Native POL and any ERC20 token on Polygon (starting with native USDC) — funds meant to sit idle under vault discipline, not to move constantly. Every spend is permit-gated. It does not do arbitrary contract calls or DeFi. NFT sends and removed-paths are supported via permit-gated paths.
 
 ## Deployed contracts (Polygon mainnet)
 

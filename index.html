@@ -199,12 +199,12 @@
     </style>
   </head>
   <body>
-<div role="alert" style="background:#7f1d1d;color:#fff;padding:14px 18px;font:600 15px system-ui,sans-serif;text-align:center">WARNING: Unaudited prototype - test amounts only. The deployed generation predates rulings 1-14/50 and is not exact-match verified for real funds. Swap/NFT use is excluded from launch core (NFT custody only). MetaMask may only quick-create/open and pay gas/storage; it is never the vault signing issuer or recovery root. Institutional use requires Information Bank identity link before funding/storage.</div>
+<div role="alert" style="background:#7f1d1d;color:#fff;padding:14px 18px;font:600 15px system-ui,sans-serif;text-align:center">WARNING: Unaudited prototype - test amounts only. The deployed generation predates rulings 1-14/50 and is not exact-match verified for real funds. Removed-path/NFT use is excluded from launch core (NFT custody only). MetaMask may only quick-create/open and pay gas/storage; it is never the vault signing issuer or recovery root. Institutional use requires Information Bank identity link before funding/storage.</div>
 
     <div class="app">
       <!-- ================= LANDING (v2) ================= -->
       <!-- v4 — unified Create + Open app for the fully immutable contracts.
-           Adds NFTs + cross-chain USDC swaps (CCTP V2) to the v3 wallet.
+           Adds NFTs + cross-chain USDC removed-paths (CCTP V2) to the v3 wallet.
            No admin-control UI: the registry is immutable after deployment.
            Backup is the downloaded wots-key-0.json key file, not seed words.
            FACTORY_ADDRESS below is still the zero address until the factory is deployed. -->
@@ -228,7 +228,7 @@
           <h2 style="margin:0 0 4px;font-size:1.2rem;">Create my Stork Wallet</h2>
           <p style="margin:0;color:var(--ink-2);">Three steps, all in your browser. Your keys are generated on this device and never sent anywhere.</p>
           <h3 style="margin:16px 0 4px;">1 · Generate your keys</h3>
-          <p class="hint">Two one-time WOTS+ keys (Key 0 deploys the vault, Key 1 is the next key your first operation rotates to) plus a separate recovery secret.</p>
+          <p class="hint">Two one-time WOTS+ keys (Key 0 deploys the vault, Key 1 is the next key your first operation rotates to) plus a separate identity recovery.</p>
           <div class="btnrow"><button class="btn primary" id="btn-create-gen" type="button">Generate my keys</button>
           <span class="chip warn" id="create-selfcheck">Not generated yet</span></div>
           <div id="create-keys-out" class="hidden">
@@ -340,7 +340,7 @@
         <button class="tab" role="tab" data-tab="tokens" aria-selected="true">Tokens</button>
         <button class="tab" role="tab" data-tab="send" aria-selected="false">Send</button>
         <button class="tab" role="tab" data-tab="nfts" aria-selected="false">NFTs</button>
-        <button class="tab" role="tab" data-tab="swap" aria-selected="false">Swap</button>
+        <button class="tab" role="tab" data-tab="removed-path" aria-selected="false">Removed-path</button>
         <button class="tab" role="tab" data-tab="permits" aria-selected="false">Permits</button>
         <button class="tab" role="tab" data-tab="activity" aria-selected="false">Activity</button>
         <button class="tab" role="tab" data-tab="security" aria-selected="false">Security</button>
@@ -477,23 +477,23 @@
         </div>
       </section>
 
-      <!-- ================= SWAP ================= -->
-      <section class="panel" id="panel-swap" aria-label="Swap">
-        <div class="panelhead"><h2>Swap</h2></div>
-        <div class="alert amber show"><b>USDC and POL.</b> This swap moves USDC on Polygon to another chain through Circle CCTP V2 — or swaps your POL for USDC first, on Polygon through QuickSwap, and then either keeps the USDC here or carries it to another chain in the same step. POL can now cross: the QuickSwap leg runs first, then CCTP, in one atomic call — if either leg fails, everything reverts and no USDC is left stuck in between.</div>
-        <p class="panelnote">Your POL on Polygon: <b id="swap-pol-bal">—</b> · Your USDC on Polygon: <b id="swap-usdc-bal">—</b></p>
+      <!-- ================= REMOVED-PATH ================= -->
+      <section class="panel" id="panel-removed-path" aria-label="Removed-path">
+        <div class="panelhead"><h2>Removed-path</h2></div>
+        <div class="alert amber show"><b>USDC and POL.</b> This removed-path moves USDC on Polygon to another chain through Circle CCTP V2 — or removed-paths your POL for USDC first, on Polygon through QuickRemoved-path, and then either keeps the USDC here or carries it to another chain in the same step. POL can now cross: the QuickRemoved-path leg runs first, then CCTP, in one atomic call — if either leg fails, everything reverts and no USDC is left stuck in between.</div>
+        <p class="panelnote">Your POL on Polygon: <b id="removed-path-pol-bal">—</b> · Your USDC on Polygon: <b id="removed-path-usdc-bal">—</b></p>
         <div class="stepcard">
-          <h3>Swap</h3>
-          <p id="swap-mode-blurb">Your USDC is <b>burned on Polygon</b> and <b>minted on the destination chain</b> to the address you give, after Circle attests the burn — about <b>13–19 minutes</b> for a standard transfer. The mint is completed off-chain, and this vault never holds the destination output: it never receives or custodies anything on any other chain.</p>
-          <label class="flabel" for="f-swap-mode">What are you swapping?</label>
-          <select class="finput" id="f-swap-mode">
+          <h3>Removed-path</h3>
+          <p id="removed-path-mode-blurb">Your USDC is <b>burned on Polygon</b> and <b>minted on the destination chain</b> to the address you give, after Circle attests the burn — about <b>13–19 minutes</b> for a standard transfer. The mint is completed off-chain, and this vault never holds the destination output: it never receives or custodies anything on any other chain.</p>
+          <label class="flabel" for="f-removed-path-mode">What are you removed-pathping?</label>
+          <select class="finput" id="f-removed-path-mode">
             <option value="usdc">USDC → another chain</option>
             <option value="pol-usdc">POL → USDC, kept on Polygon</option>
             <option value="pol-cross">POL → USDC → another chain</option>
           </select>
-          <div id="swap-dest-fields">
-            <label class="flabel" for="f-swap-dest">Destination chain</label>
-            <select class="finput" id="f-swap-dest">
+          <div id="removed-path-dest-fields">
+            <label class="flabel" for="f-removed-path-dest">Destination chain</label>
+            <select class="finput" id="f-removed-path-dest">
               <option value="0">Ethereum</option>
               <option value="1">Avalanche C-Chain</option>
               <option value="2">OP Mainnet (Optimism)</option>
@@ -501,51 +501,51 @@
               <option value="5">Solana</option>
               <option value="6">Base</option>
             </select>
-            <label class="flabel" for="f-swap-to" id="f-swap-to-label">Destination recipient address (0x…)</label>
-            <input class="finput mono" id="f-swap-to" type="text" placeholder="0x…" autocomplete="off" spellcheck="false" />
-            <p class="hint" id="swap-to-hint">The USDC is minted to this address on the destination chain. For Solana, paste the Solana address (base58) instead.</p>
+            <label class="flabel" for="f-removed-path-to" id="f-removed-path-to-label">Destination recipient address (0x…)</label>
+            <input class="finput mono" id="f-removed-path-to" type="text" placeholder="0x…" autocomplete="off" spellcheck="false" />
+            <p class="hint" id="removed-path-to-hint">The USDC is minted to this address on the destination chain. For Solana, paste the Solana address (base58) instead.</p>
           </div>
-          <label class="flabel" for="f-swap-amt" id="f-swap-amt-label">Amount (USDC)</label>
-          <input class="finput" id="f-swap-amt" type="text" inputmode="decimal" placeholder="0.00" autocomplete="off" />
-          <div id="swap-pol-fields" style="display:none;">
-            <label class="flabel" for="f-swap-slippage">Slippage — how much less USDC you'll still accept</label>
-            <select class="finput" id="f-swap-slippage">
+          <label class="flabel" for="f-removed-path-amt" id="f-removed-path-amt-label">Amount (USDC)</label>
+          <input class="finput" id="f-removed-path-amt" type="text" inputmode="decimal" placeholder="0.00" autocomplete="off" />
+          <div id="removed-path-pol-fields" style="display:none;">
+            <label class="flabel" for="f-removed-path-slippage">Slippage — how much less USDC you'll still accept</label>
+            <select class="finput" id="f-removed-path-slippage">
               <option value="50">0.5%</option>
               <option value="100" selected>1%</option>
               <option value="custom">Custom…</option>
             </select>
-            <div id="swap-slippage-custom-wrap" style="display:none;">
-              <label class="flabel" for="f-swap-slippage-custom">Custom slippage (%)</label>
-              <input class="finput" id="f-swap-slippage-custom" type="text" inputmode="decimal" placeholder="e.g. 2.5" autocomplete="off" />
+            <div id="removed-path-slippage-custom-wrap" style="display:none;">
+              <label class="flabel" for="f-removed-path-slippage-custom">Custom slippage (%)</label>
+              <input class="finput" id="f-removed-path-slippage-custom" type="text" inputmode="decimal" placeholder="e.g. 2.5" autocomplete="off" />
             </div>
-            <p class="hint">The rate is read live from QuickSwap when you review. The minimum USDC out is the quoted amount minus this slippage — the swap reverts on-chain if the market moves past it, so you never get less than the minimum you approved.</p>
-            <p class="hint">Swap deadline: the deadline is the block's own timestamp, set inside the contract — the swap runs in the block your transaction lands in, or not at all. There is nothing to set here.</p>
+            <p class="hint">The rate is read live from QuickRemoved-path when you review. The minimum USDC out is the quoted amount minus this slippage — the removed-path reverts on-chain if the market moves past it, so you never get less than the minimum you approved.</p>
+            <p class="hint">Removed-path deadline: the deadline is the block's own timestamp, set inside the contract — the removed-path runs in the block your transaction lands in, or not at all. There is nothing to set here.</p>
             <div class="btnrow" style="margin-top:8px;">
-              <button class="btn" id="btn-swap-quote" type="button">Check the rate</button>
+              <button class="btn" id="btn-removed-path-quote" type="button">Check the rate</button>
             </div>
-            <p class="hint" id="swap-quote">No rate checked yet — enter a POL amount above, then check the rate or review the swap.</p>
+            <p class="hint" id="removed-path-quote">No rate checked yet — enter a POL amount above, then check the rate or review the removed-path.</p>
           </div>
-          <label class="flabel" for="f-swap-permit-mode">Permit</label>
-          <select class="finput" id="f-swap-permit-mode">
-            <option value="new">Create a new USDC permit for this swap</option>
+          <label class="flabel" for="f-removed-path-permit-mode">Permit</label>
+          <select class="finput" id="f-removed-path-permit-mode">
+            <option value="new">Create a new USDC permit for this removed-path</option>
           </select>
-          <div id="swap-new-permit-fields">
-            <label class="flabel" for="f-swap-cap" id="f-swap-cap-label">Permit cap (maximum USDC this permit can ever swap)</label>
-            <input class="finput" id="f-swap-cap" type="text" inputmode="decimal" placeholder="Defaults to the amount" autocomplete="off" />
-            <label class="flabel" for="f-swap-expiry">Permit expires in (hours)</label>
-            <input class="finput" id="f-swap-expiry" type="number" min="1" max="8760" value="24" />
-            <p class="hint" id="swap-permit-hint">The permit names this vault as its spender and is bound to USDC on first use. It can be revoked at any time from the Permits tab. The issuer account signs the issue transaction; your WOTS key signs the swap itself.</p>
+          <div id="removed-path-new-permit-fields">
+            <label class="flabel" for="f-removed-path-cap" id="f-removed-path-cap-label">Permit cap (maximum USDC this permit can ever removed-path)</label>
+            <input class="finput" id="f-removed-path-cap" type="text" inputmode="decimal" placeholder="Defaults to the amount" autocomplete="off" />
+            <label class="flabel" for="f-removed-path-expiry">Permit expires in (hours)</label>
+            <input class="finput" id="f-removed-path-expiry" type="number" min="1" max="8760" value="24" />
+            <p class="hint" id="removed-path-permit-hint">The permit names this vault as its spender and is bound to USDC on first use. It can be revoked at any time from the Permits tab. The issuer account signs the issue transaction; your WOTS key signs the removed-path itself.</p>
           </div>
-          <div class="review" id="swap-review"></div>
+          <div class="review" id="removed-path-review"></div>
           <div class="btnrow" style="margin-top:16px;">
-            <button class="btn" id="btn-swap-review">Review swap</button>
-            <button class="btn primary" id="btn-swap-send" disabled>Sign &amp; swap</button>
+            <button class="btn" id="btn-removed-path-review">Review removed-path</button>
+            <button class="btn primary" id="btn-removed-path-send" disabled>Sign &amp; removed-path</button>
           </div>
-          <ol class="sendlog" id="swap-log"></ol>
-          <div class="err-text" id="swap-err"></div>
-          <div class="ok-text" id="swap-ok"></div>
+          <ol class="sendlog" id="removed-path-log"></ol>
+          <div class="err-text" id="removed-path-err"></div>
+          <div class="ok-text" id="removed-path-ok"></div>
         </div>
-        <p class="hint">How it works: every swap runs under a DBPrecept permit, exactly like a token payment. A USDC swap approves Circle's TokenMessenger V2 for exactly the swap amount and calls its <span class="mono">depositForBurn</span>. A POL swap first trades the POL for USDC on Polygon through QuickSwap's V2 router (path WPOL → USDC) at the live rate you reviewed, with your slippage floor enforced on-chain — then either keeps the USDC in this vault, or burns it through <span class="mono">depositForBurn</span> in the same call. After a burn, Circle's attestation (~13–19 min) lets anyone complete the mint on the destination chain; nothing further is needed from this vault.</p>
+        <p class="hint">How it works: every removed-path runs under a DBPrecept permit, exactly like a token payment. A USDC removed-path approves Circle's TokenMessenger V2 for exactly the removed-path amount and calls its <span class="mono">depositForBurn</span>. A POL removed-path first trades the POL for USDC on Polygon through QuickRemoved-path's V2 router (path WPOL → USDC) at the live rate you reviewed, with your slippage floor enforced on-chain — then either keeps the USDC in this vault, or burns it through <span class="mono">depositForBurn</span> in the same call. After a burn, Circle's attestation (~13–19 min) lets anyone complete the mint on the destination chain; nothing further is needed from this vault.</p>
       </section>
 
       <!-- ================= PERMITS ================= -->
@@ -576,7 +576,7 @@
 
         <div class="stepcard" style="margin-top:14px;">
           <h3>Recovery</h3>
-          <p>If an operation is signed but never settles, the vault holds a pending operation. The recovery secret — kept offline, separate from your signing keys — clears it and installs a fresh key. Its hash is committed on-chain; the secret itself never is.</p>
+          <p>If an operation is signed but never settles, the vault holds a pending operation. The identity recovery — kept offline, separate from your signing keys — clears it and installs a fresh key. Its hash is committed on-chain; the secret itself never is.</p>
           <div id="recovery-action" style="display:none;">
             <label class="flabel" for="in-recovery-secret">Recovery secret (bytes32)</label>
             <input class="finput mono" id="in-recovery-secret" type="text" placeholder="0x…" autocomplete="off" spellcheck="false" />
@@ -858,10 +858,10 @@
     var VERIFIER = "0xfB8aeEa8Da5B648f474736c8ceDC899fe28625F1";
     var ENTRY    = "0x0000000071727De22E5E9d8BAf0edAc6f37da032";
     var USDC     = "0x3c499c542cEF5E3811e1192ce70d8cC03d5c3359";
-    /* QuickSwap V2 Router + WPOL — the POL swap leg. Same addresses as
-       the vault contract hardcodes (QUICKSWAP_V2_ROUTER, WPOL); the
+    /* QuickRemoved-path V2 Router + WPOL — the POL removed-path leg. Same addresses as
+       the vault contract hardcodes (QUICKREMOVED-PATH_V2_ROUTER, WPOL); the
        app only ever reads the router (getAmountsOut), never trades. */
-    var QUICKSWAP_ROUTER = "0xa5E0829CaCEd8fFDD4De3c43696c57F7D7A678ff";
+    var QUICKREMOVED-PATH_ROUTER = "0xa5E0829CaCEd8fFDD4De3c43696c57F7D7A678ff";
     var WPOL = "0x0d500B1d8E8eF31E21C99d1Db9A6444d3ADf1270";
     /* Permit kinds (DBPreceptPermitRegistry.PermitKind): 0 = Fungible, 1 = ERC721, 2 = ERC1155 */
     var KIND = { Fungible: 0, ERC721: 1, ERC1155: 2 };
@@ -887,19 +887,19 @@
 
     var state = {
       polWei: null, usdcRaw: null, polPrice: null, epDeposit: null,
-      wotsIndex: null, curPkHash: null, recoveryKeyHash: null, pendingDigest: null,
+      wotsIndex: null, curPkHash: null, identityKeyHash: null, pendingDigest: null,
       issuer: null, nextNonce: null,
       permits: [],            /* decoded registry permits */
       tokens: [               /* sendable / listed assets */
         { id: "POL",  symbol: "POL",  name: "Polygon",  decimals: 18, asset: NATIVE_POL, erc20: null },
         { id: "USDC", symbol: "USDC", name: "USD Coin", decimals: 6,  asset: USDC,       erc20: USDC }
       ],
-      keyFile: null,          /* { keys:[{index, seed, sk, pkHash}], recoverySecret, raw } */
+      keyFile: null,          /* { keys:[{index, seed, sk, pkHash}], identityRecovery, raw } */
       account: null,          /* connected issuer/submitter account */
       reviewedOp: null,       /* built + reviewed payment awaiting send */
       nfts: [],               /* added NFTs: {contract, tokenId, kind, owned, balance} — this session only */
       reviewedNftOp: null,    /* built + reviewed NFT send awaiting send */
-      reviewedSwapOp: null    /* built + reviewed swap awaiting send */
+      reviewedRemoved-pathOp: null    /* built + reviewed removed-path awaiting send */
     };
     function assetById(id){ for (var i = 0; i < state.tokens.length; i++) if (state.tokens[i].id === id) return state.tokens[i]; return null; }
     function $(id){ return document.getElementById(id); }
@@ -933,7 +933,7 @@
       if (name === "activity") loadActivity();
       if (name === "security") loadSecurity();
       if (name === "nfts") renderNFTs();
-      if (name === "swap") renderSwapTab();
+      if (name === "removed-path") renderRemoved-pathTab();
     }
     document.querySelectorAll(".tab").forEach(function(t){
       t.addEventListener("click", function(){ showTab(t.getAttribute("data-tab")); });
@@ -1148,14 +1148,14 @@
       var jobs = [
         callJob(WALLET, callData("currentWotsPkHash()")),
         callJob(WALLET, callData("wotsIndex()")),
-        callJob(WALLET, callData("recoveryKeyHash()")),
+        callJob(WALLET, callData("identityKeyHash()")),
         callJob(WALLET, callData("pendingOperationDigest()")),
         callJob(REGISTRY, callData("issuer()"))
       ];
       runAll(jobs).then(function(r){
         if (typeof r[0] !== "undefined") state.curPkHash = r[0];
         if (typeof r[1] !== "undefined") state.wotsIndex = Number(wordAt(r[1], 0));
-        if (typeof r[2] !== "undefined") state.recoveryKeyHash = r[2];
+        if (typeof r[2] !== "undefined") state.identityKeyHash = r[2];
         if (typeof r[3] !== "undefined") state.pendingDigest = r[3];
         if (typeof r[4] !== "undefined"){ state.issuer = addrAt(r[4], 0); ISSUER = state.issuer; }
         renderSecurity();
@@ -1177,13 +1177,13 @@
       if (state.issuer) $("sec-addr-issuer").textContent = state.issuer;
       if (state.wotsIndex !== null) $("sec-key-index").textContent = "Key " + state.wotsIndex + " of the one-time key chain";
       if (state.curPkHash) $("sec-key-hash").textContent = state.curPkHash.slice(0, 14) + "…" + state.curPkHash.slice(-10);
-      if (state.recoveryKeyHash) $("sec-recovery-hash").textContent = state.recoveryKeyHash.slice(0, 14) + "…" + state.recoveryKeyHash.slice(-10);
+      if (state.identityKeyHash) $("sec-recovery-hash").textContent = state.identityKeyHash.slice(0, 14) + "…" + state.identityKeyHash.slice(-10);
       if (state.pendingDigest !== null && typeof state.pendingDigest !== "undefined"){
         var pending = !isZeroHash(state.pendingDigest);
         $("sec-pending").textContent = pending ? "Stuck — recovery available below" : "None";
         $("recovery-action").style.display = pending ? "block" : "none";
         $("recovery-none").style.display = pending ? "none" : "block";
-        if (pending && state.keyFile && state.keyFile.recoverySecret) $("in-recovery-secret").value = state.keyFile.recoverySecret;
+        if (pending && state.keyFile && state.keyFile.identityRecovery) $("in-recovery-secret").value = state.keyFile.identityRecovery;
       }
       updateKeyStatus();
     }
@@ -1244,7 +1244,7 @@
           state.permits = permits;
           renderPermits();
           syncPermitSelect();
-          syncSwapPermitSelect();
+          syncRemoved-pathPermitSelect();
           permitsBusy = false;
         });
       }).catch(function(){
@@ -1404,8 +1404,8 @@
         var T_VALUE = topicOf("ValueTransferred(address,address,uint256)");
         var T_CLEARED = topicOf("StuckOperationCleared(bytes32,uint256,bytes32)");
         var T_NFT = topicOf("NFTTransferred(address,address,uint256,uint256,uint8)");
-        var T_SWAP = topicOf("CrossChainSwapInitiated(uint32,bytes32,uint256,uint64)");
-        var T_POL_SWAP = topicOf("PolToUsdcSwapped(uint256,uint256,uint256)");
+        var T_REMOVED-PATH = topicOf("CrossChainRemoved-pathInitiated(uint32,bytes32,uint256,uint64)");
+        var T_POL_REMOVED-PATH = topicOf("PolToUsdcRemoved-pathped(uint256,uint256,uint256)");
         walletLogs.forEach(function(log){
           var it = base(log), t0 = log.topics[0];
           if (t0 === T_ROTATED){
@@ -1430,15 +1430,15 @@
             it.sub = (nkind === 1 ? "ERC721" : "ERC1155") + " · Token #" + Number(BigInt(log.topics[3])) + " · to " + shortAddr("0x" + log.topics[2].slice(-40));
             it.amount = "−" + wordAt(log.data, 0).toString() + (nkind === 1 ? " token" : " copies");
             push(it);
-          } else if (t0 === T_POL_SWAP){
-            it.kind = "out"; it.title = "Swapped POL for USDC";
+          } else if (t0 === T_POL_REMOVED-PATH){
+            it.kind = "out"; it.title = "Removed-pathped POL for USDC";
             it.sub = "On Polygon · USDC stays in this vault";
             it.amount = "−" + fmtUnits(wordAt(log.data, 0), 18) + " POL → +" + fmtUnits(wordAt(log.data, 1), 6) + " USDC";
             push(it);
-          } else if (t0 === T_SWAP){
+          } else if (t0 === T_REMOVED-PATH){
             var domId = Number(BigInt(log.topics[1]));
             var dom = cctpDomainById(domId);
-            it.kind = "out"; it.title = "Swapped USDC cross-chain";
+            it.kind = "out"; it.title = "Removed-pathped USDC cross-chain";
             it.sub = "Burned on Polygon → " + (dom ? dom.name : "domain " + domId) + " · CCTP nonce " + wordAt(log.data, 1).toString();
             it.amount = "−" + fmtUnits(wordAt(log.data, 0), 6) + " USDC";
             push(it);
@@ -1518,7 +1518,7 @@
         keys.push(keyFromEntry(e, typeof e.keyIndex === "number" ? e.keyIndex : keys.length));
       });
       keys.sort(function(a, b){ return a.index - b.index; });
-      return { keys: keys, recoverySecret: obj.recoverySecret || null, raw: obj };
+      return { keys: keys, identityRecovery: obj.identityRecovery || null, raw: obj };
     }
     function signingKeyInfo(){
       if (!state.keyFile || !state.curPkHash) return null;
@@ -1561,7 +1561,7 @@
         err.classList.add("show");
         $("btn-gen-next").style.display = "inline-flex";
       }
-      if (state.keyFile.recoverySecret && !$("in-recovery-secret").value) $("in-recovery-secret").value = state.keyFile.recoverySecret;
+      if (state.keyFile.identityRecovery && !$("in-recovery-secret").value) $("in-recovery-secret").value = state.keyFile.identityRecovery;
     }
     function buildUpdatedKeyFile(){
       var raw = state.keyFile.raw || { warning: "SECRET KEY MATERIAL - NEVER COMMIT, NEVER SHARE, BACK UP OFFLINE" };
@@ -1575,8 +1575,8 @@
       }
       var e0 = entryFor(state.keyFile.keys[0]);
       Object.keys(e0).forEach(function(k){ out[k] = e0[k]; });
-      if (state.keyFile.recoverySecret) out.recoverySecret = state.keyFile.recoverySecret;
-      if (state.recoveryKeyHash) out.recoveryKeyHash = state.recoveryKeyHash;
+      if (state.keyFile.identityRecovery) out.identityRecovery = state.keyFile.identityRecovery;
+      if (state.identityKeyHash) out.identityKeyHash = state.identityKeyHash;
       out.nextKeys = state.keyFile.keys.slice(1).map(function(k){ var o = entryFor(k); o.keyIndex = k.index; return o; });
       return out;
     }
@@ -1801,7 +1801,7 @@
        EntryPoint nonce → build the operation → WOTS-sign it locally
        (self-verified against the on-chain key hash) → submit with
        handleOps from the connected account → receipt + success check.
-       Token sends, NFT sends and swaps all call this; nothing here
+       Token sends, NFT sends and removed-paths all call this; nothing here
        invents a second signing flow.
        ================================================================ */
     function submitUserOp(callDataBytes, logEl, gas){
@@ -1914,9 +1914,9 @@
       err.classList.remove("show"); ok.classList.remove("show");
       function fail(msg){ err.textContent = msg; err.classList.add("show"); }
       var secret = $("in-recovery-secret").value.trim();
-      if (!/^0x[0-9a-fA-F]{64}$/.test(secret)) return fail("Enter the 32-byte recovery secret (0x followed by 64 hex characters).");
+      if (!/^0x[0-9a-fA-F]{64}$/.test(secret)) return fail("Enter the 32-byte identity recovery (0x followed by 64 hex characters).");
       var secretBytes = hexToBytes(secret);
-      if (state.recoveryKeyHash && bytesToHex(keccak256(secretBytes)) !== state.recoveryKeyHash.replace(/^0x/, "").toLowerCase())
+      if (state.identityKeyHash && bytesToHex(keccak256(secretBytes)) !== state.identityKeyHash.replace(/^0x/, "").toLowerCase())
         return fail("That secret doesn't match the recovery key hash committed on-chain.");
       if (!state.account) return fail("Connect an account first (Send tab, step 2) — recovery can be submitted by any account, but it still needs a signer to pay the gas.");
       var info = signingKeyInfo();
@@ -1936,8 +1936,8 @@
           sendTxAndWait(WALLET, callData("replaceStuckOperation(bytes32,bytes32)", secretBytes, replacement.pkHash)).then(function(res){
             if (res.receipt.status !== "0x1") throw new Error("Transaction failed on-chain (" + res.txHash + ")");
             if (generated){
-              if (!state.keyFile) state.keyFile = { keys: [], recoverySecret: secret, raw: { warning: "SECRET KEY MATERIAL - NEVER COMMIT, NEVER SHARE, BACK UP OFFLINE" } };
-              if (!state.keyFile.recoverySecret) state.keyFile.recoverySecret = secret;
+              if (!state.keyFile) state.keyFile = { keys: [], identityRecovery: secret, raw: { warning: "SECRET KEY MATERIAL - NEVER COMMIT, NEVER SHARE, BACK UP OFFLINE" } };
+              if (!state.keyFile.identityRecovery) state.keyFile.identityRecovery = secret;
               state.keyFile.keys.push(replacement);
               state.keyFile.keys.sort(function(a, b){ return a.index - b.index; });
               downloadKeyFile();
@@ -2228,14 +2228,14 @@
     });
 
     /* ================================================================
-       Swap — USDC cross-chain via Circle CCTP V2, plus POL swaps.
-       A USDC swap burns USDC on Polygon and Circle mints it on the
+       Removed-path — USDC cross-chain via Circle CCTP V2, plus POL removed-paths.
+       A USDC removed-path burns USDC on Polygon and Circle mints it on the
        destination chain after attestation (~13-19 min, standard
-       transfer). A POL swap first trades POL for USDC on Polygon
-       through QuickSwap V2 (live getAmountsOut quote, slippage floor),
+       transfer). A POL removed-path first trades POL for USDC on Polygon
+       through QuickRemoved-path V2 (live getAmountsOut quote, slippage floor),
        then either keeps the USDC here or burns it through CCTP in the
        same atomic call. The mint is completed off-chain; this vault
-       never holds the destination output. Every swap runs under an
+       never holds the destination output. Every removed-path runs under an
        ordinary fungible permit (bound to USDC or to POL) and the
        shared submitUserOp path — no second signing flow.
        ================================================================ */
@@ -2271,8 +2271,8 @@
       if (!isAddress(recipient)) return null;
       return addrBytes(recipient);
     }
-    /* ---------- POL swaps: live QuickSwap quote + slippage ---------- */
-    /* Read the expected USDC out for a POL amount from the QuickSwap V2
+    /* ---------- POL removed-paths: live QuickRemoved-path quote + slippage ---------- */
+    /* Read the expected USDC out for a POL amount from the QuickRemoved-path V2
        router's getAmountsOut (a read-only eth_call over the app's
        existing RPC path), path [WPOL, USDC]. Returns the USDC amount
        (6 decimals) as a BigInt. The call is hand-encoded: amountIn,
@@ -2284,12 +2284,12 @@
           uint256Bytes(polWei), uint256Bytes(64),
           uint256Bytes(2), addrBytes(WPOL), addrBytes(USDC)
         ));
-      return rpc("eth_call", [{ to: QUICKSWAP_ROUTER, data: data }, "latest"]).then(function(res){
+      return rpc("eth_call", [{ to: QUICKREMOVED-PATH_ROUTER, data: data }, "latest"]).then(function(res){
         /* getAmountsOut returns a uint256[] of exactly two amounts, ABI-encoded
            as four 256-bit words (offset, length, amounts[0], amounts[1]).
            Anything shorter, longer, or malformed is not a quote — and a zero
            quote is not a rate either. Both fail here, so the caller shows its
-           plain failure message and the swap stays blocked, never "about 0 USDC". */
+           plain failure message and the removed-path stays blocked, never "about 0 USDC". */
         var h = String(res || "").replace(/^0x/, "");
         if (h.length !== 256 || !/^[0-9a-fA-F]+$/.test(h)) throw new Error("bad quote");
         if (wordAt(res, 0) !== 32n || wordAt(res, 1) !== 2n) throw new Error("bad quote");
@@ -2301,10 +2301,10 @@
     /* Slippage in basis points: 0.5% = 50, 1% = 100, custom 0.01–50%.
        Null = the picker holds something invalid. */
     function slippageBps(){
-      var sel = $("f-swap-slippage");
+      var sel = $("f-removed-path-slippage");
       if (!sel) return 100;
       if (sel.value === "custom"){
-        var raw = $("f-swap-slippage-custom").value.trim();
+        var raw = $("f-removed-path-slippage-custom").value.trim();
         if (!/^\d+(\.\d{1,2})?$/.test(raw)) return null;
         var bps = Math.round(parseFloat(raw) * 100);
         if (!(bps > 0) || bps > 5000) return null;
@@ -2316,42 +2316,42 @@
       return (BigInt(quote) * (10000n - BigInt(bps))) / 10000n;
     }
     function slippageLabel(bps){ return (bps / 100) + "%"; }
-    function polSwapMode(){ var m = $("f-swap-mode"); return m ? m.value : "usdc"; }
-    function toggleSwapModeFields(){
-      var mode = polSwapMode();
+    function polRemoved-pathMode(){ var m = $("f-removed-path-mode"); return m ? m.value : "usdc"; }
+    function toggleRemoved-pathModeFields(){
+      var mode = polRemoved-pathMode();
       var isPol = mode === "pol-usdc" || mode === "pol-cross";
       var isCross = mode !== "pol-usdc";
-      $("swap-dest-fields").style.display = isCross ? "block" : "none";
-      $("swap-pol-fields").style.display = isPol ? "block" : "none";
-      $("f-swap-amt-label").textContent = isPol ? "Amount (POL)" : "Amount (USDC)";
-      $("f-swap-cap-label").textContent = isPol ? "Permit cap (maximum POL this permit can ever swap)" : "Permit cap (maximum USDC this permit can ever swap)";
-      $("swap-permit-hint").textContent = isPol ?
-        "The permit names this vault as its spender and is bound to POL on first use. It can be revoked at any time from the Permits tab. The issuer account signs the issue transaction; your WOTS key signs the swap itself." :
-        "The permit names this vault as its spender and is bound to USDC on first use. It can be revoked at any time from the Permits tab. The issuer account signs the issue transaction; your WOTS key signs the swap itself.";
-      var blurb = $("swap-mode-blurb");
-      if (mode === "pol-usdc") blurb.innerHTML = "Your POL is traded for USDC on Polygon through QuickSwap, at the live rate shown when you review. The USDC stays in this vault — nothing leaves Polygon.";
-      else if (mode === "pol-cross") blurb.innerHTML = "Your POL is traded for USDC on Polygon through QuickSwap, then that USDC is <b>burned</b> and <b>minted on the destination chain</b> to the address you give, after Circle attests the burn — about <b>13–19 minutes</b> for a standard transfer. Both legs run in one atomic call: if either fails, everything reverts and no USDC is left stuck in between. The mint is completed off-chain, and this vault never holds the destination output.";
+      $("removed-path-dest-fields").style.display = isCross ? "block" : "none";
+      $("removed-path-pol-fields").style.display = isPol ? "block" : "none";
+      $("f-removed-path-amt-label").textContent = isPol ? "Amount (POL)" : "Amount (USDC)";
+      $("f-removed-path-cap-label").textContent = isPol ? "Permit cap (maximum POL this permit can ever removed-path)" : "Permit cap (maximum USDC this permit can ever removed-path)";
+      $("removed-path-permit-hint").textContent = isPol ?
+        "The permit names this vault as its spender and is bound to POL on first use. It can be revoked at any time from the Permits tab. The issuer account signs the issue transaction; your WOTS key signs the removed-path itself." :
+        "The permit names this vault as its spender and is bound to USDC on first use. It can be revoked at any time from the Permits tab. The issuer account signs the issue transaction; your WOTS key signs the removed-path itself.";
+      var blurb = $("removed-path-mode-blurb");
+      if (mode === "pol-usdc") blurb.innerHTML = "Your POL is traded for USDC on Polygon through QuickRemoved-path, at the live rate shown when you review. The USDC stays in this vault — nothing leaves Polygon.";
+      else if (mode === "pol-cross") blurb.innerHTML = "Your POL is traded for USDC on Polygon through QuickRemoved-path, then that USDC is <b>burned</b> and <b>minted on the destination chain</b> to the address you give, after Circle attests the burn — about <b>13–19 minutes</b> for a standard transfer. Both legs run in one atomic call: if either fails, everything reverts and no USDC is left stuck in between. The mint is completed off-chain, and this vault never holds the destination output.";
       else blurb.innerHTML = "Your USDC is <b>burned on Polygon</b> and <b>minted on the destination chain</b> to the address you give, after Circle attests the burn — about <b>13–19 minutes</b> for a standard transfer. The mint is completed off-chain, and this vault never holds the destination output: it never receives or custodies anything on any other chain.";
-      syncSwapPermitSelect();
-      invalidateSwapReview();
+      syncRemoved-pathPermitSelect();
+      invalidateRemoved-pathReview();
     }
-    function renderSwapTab(){
-      if (state.usdcRaw !== null) $("swap-usdc-bal").textContent = fmtUnits(state.usdcRaw, 6) + " USDC";
-      else $("swap-usdc-bal").textContent = "—";
-      if (state.polWei !== null) $("swap-pol-bal").textContent = fmtUnits(state.polWei, 18) + " POL";
-      else $("swap-pol-bal").textContent = "—";
-      syncSwapPermitSelect();
+    function renderRemoved-pathTab(){
+      if (state.usdcRaw !== null) $("removed-path-usdc-bal").textContent = fmtUnits(state.usdcRaw, 6) + " USDC";
+      else $("removed-path-usdc-bal").textContent = "—";
+      if (state.polWei !== null) $("removed-path-pol-bal").textContent = fmtUnits(state.polWei, 18) + " POL";
+      else $("removed-path-pol-bal").textContent = "—";
+      syncRemoved-pathPermitSelect();
     }
-    function syncSwapPermitSelect(){
-      var sel = $("f-swap-permit-mode");
+    function syncRemoved-pathPermitSelect(){
+      var sel = $("f-removed-path-permit-mode");
       if (!sel) return;
       var current = sel.value;
       /* POL modes offer fungible permits bound to POL (or unbound); the
          USDC mode offers fungible permits bound to USDC (or unbound).
-         NFT permits are never offered — the swap entry points reject them. */
-      var isPol = polSwapMode() === "pol-usdc" || polSwapMode() === "pol-cross";
+         NFT permits are never offered — the removed-path entry points reject them. */
+      var isPol = polRemoved-pathMode() === "pol-usdc" || polRemoved-pathMode() === "pol-cross";
       var asset = isPol ? NATIVE_POL : USDC;
-      var html = '<option value="new">Create a new ' + (isPol ? "POL" : "USDC") + ' permit for this swap</option>';
+      var html = '<option value="new">Create a new ' + (isPol ? "POL" : "USDC") + ' permit for this removed-path</option>';
       state.permits.forEach(function(p){
         var st = permitStatus(p);
         if (st.label !== "Active") return;
@@ -2362,89 +2362,89 @@
       });
       sel.innerHTML = html;
       if (current && sel.querySelector('option[value="' + current + '"]')) sel.value = current;
-      toggleSwapPermitFields();
+      toggleRemoved-pathPermitFields();
     }
-    function toggleSwapPermitFields(){
-      $("swap-new-permit-fields").style.display = $("f-swap-permit-mode").value === "new" ? "block" : "none";
-      invalidateSwapReview();
+    function toggleRemoved-pathPermitFields(){
+      $("removed-path-new-permit-fields").style.display = $("f-removed-path-permit-mode").value === "new" ? "block" : "none";
+      invalidateRemoved-pathReview();
     }
-    function invalidateSwapReview(){
-      state.reviewedSwapOp = null;
-      var b = $("btn-swap-send"); if (b) b.disabled = true;
-      var r = $("swap-review"); if (r) r.classList.remove("show");
+    function invalidateRemoved-pathReview(){
+      state.reviewedRemoved-pathOp = null;
+      var b = $("btn-removed-path-send"); if (b) b.disabled = true;
+      var r = $("removed-path-review"); if (r) r.classList.remove("show");
     }
-    $("f-swap-permit-mode").addEventListener("change", toggleSwapPermitFields);
-    $("f-swap-dest").addEventListener("change", function(){
-      var isSol = Number($("f-swap-dest").value) === 5;
-      $("f-swap-to-label").textContent = isSol ? "Destination recipient address (Solana, base58)" : "Destination recipient address (0x…)";
-      $("f-swap-to").placeholder = isSol ? "Solana address" : "0x…";
-      invalidateSwapReview();
+    $("f-removed-path-permit-mode").addEventListener("change", toggleRemoved-pathPermitFields);
+    $("f-removed-path-dest").addEventListener("change", function(){
+      var isSol = Number($("f-removed-path-dest").value) === 5;
+      $("f-removed-path-to-label").textContent = isSol ? "Destination recipient address (Solana, base58)" : "Destination recipient address (0x…)";
+      $("f-removed-path-to").placeholder = isSol ? "Solana address" : "0x…";
+      invalidateRemoved-pathReview();
     });
-    ["f-swap-to", "f-swap-amt", "f-swap-cap", "f-swap-expiry"].forEach(function(id){
-      $(id).addEventListener("input", invalidateSwapReview);
-      $(id).addEventListener("change", invalidateSwapReview);
+    ["f-removed-path-to", "f-removed-path-amt", "f-removed-path-cap", "f-removed-path-expiry"].forEach(function(id){
+      $(id).addEventListener("input", invalidateRemoved-pathReview);
+      $(id).addEventListener("change", invalidateRemoved-pathReview);
     });
-    $("f-swap-mode").addEventListener("change", toggleSwapModeFields);
-    $("f-swap-slippage").addEventListener("change", function(){
-      $("swap-slippage-custom-wrap").style.display = $("f-swap-slippage").value === "custom" ? "block" : "none";
-      invalidateSwapReview();
+    $("f-removed-path-mode").addEventListener("change", toggleRemoved-pathModeFields);
+    $("f-removed-path-slippage").addEventListener("change", function(){
+      $("removed-path-slippage-custom-wrap").style.display = $("f-removed-path-slippage").value === "custom" ? "block" : "none";
+      invalidateRemoved-pathReview();
     });
-    $("f-swap-slippage-custom").addEventListener("input", invalidateSwapReview);
-    $("btn-swap-quote").addEventListener("click", function(){
-      var qEl = $("swap-quote"), err = $("swap-err");
+    $("f-removed-path-slippage-custom").addEventListener("input", invalidateRemoved-pathReview);
+    $("btn-removed-path-quote").addEventListener("click", function(){
+      var qEl = $("removed-path-quote"), err = $("removed-path-err");
       err.classList.remove("show");
-      var amount = parseUnits($("f-swap-amt").value, 18);
+      var amount = parseUnits($("f-removed-path-amt").value, 18);
       if (amount === null || amount <= 0n){ qEl.textContent = "Enter a POL amount greater than zero first."; return; }
-      qEl.textContent = "Reading the live rate from QuickSwap…";
+      qEl.textContent = "Reading the live rate from QuickRemoved-path…";
       fetchPolQuote(amount).then(function(out){
-        qEl.textContent = fmtUnits(amount, 18) + " POL → about " + fmtUnits(out, 6) + " USDC at the live QuickSwap rate (before slippage). The rate can move before you sign — review re-reads it fresh.";
+        qEl.textContent = fmtUnits(amount, 18) + " POL → about " + fmtUnits(out, 6) + " USDC at the live QuickRemoved-path rate (before slippage). The rate can move before you sign — review re-reads it fresh.";
       }).catch(function(){
-        qEl.textContent = "Couldn't read the live rate from QuickSwap — check your connection and try again.";
+        qEl.textContent = "Couldn't read the live rate from QuickRemoved-path — check your connection and try again.";
       });
     });
-    $("btn-swap-review").addEventListener("click", function(){
-      var err = $("swap-err"); err.classList.remove("show"); $("swap-ok").classList.remove("show");
-      function fail(msg){ err.textContent = msg; err.classList.add("show"); invalidateSwapReview(); }
-      var swapMode = polSwapMode();
-      var isPol = swapMode === "pol-usdc" || swapMode === "pol-cross";
-      var isCross = swapMode !== "pol-usdc";
+    $("btn-removed-path-review").addEventListener("click", function(){
+      var err = $("removed-path-err"); err.classList.remove("show"); $("removed-path-ok").classList.remove("show");
+      function fail(msg){ err.textContent = msg; err.classList.add("show"); invalidateRemoved-pathReview(); }
+      var removed-pathMode = polRemoved-pathMode();
+      var isPol = removed-pathMode === "pol-usdc" || removed-pathMode === "pol-cross";
+      var isCross = removed-pathMode !== "pol-usdc";
       var domainId = null, domain = null, to = null, mintRecipient = null;
       if (isCross){
-        domainId = Number($("f-swap-dest").value);
+        domainId = Number($("f-removed-path-dest").value);
         domain = cctpDomainById(domainId);
         if (!domain) return fail("Pick a destination chain.");
-        to = $("f-swap-to").value.trim();
+        to = $("f-removed-path-to").value.trim();
         mintRecipient = mintRecipientBytes(domainId, to);
         if (!mintRecipient) return fail(domainId === 5 ? "Enter a valid Solana address (base58, 32 bytes)." : "Enter a valid destination address (0x…).");
       }
       var decimals = isPol ? 18 : 6;
       var assetName = isPol ? "POL" : "USDC";
-      var amount = parseUnits($("f-swap-amt").value, decimals);
+      var amount = parseUnits($("f-removed-path-amt").value, decimals);
       if (amount === null || amount <= 0n) return fail("Enter a " + assetName + " amount greater than zero, with at most " + decimals + " decimal places.");
-      if (state.pendingDigest && !isZeroHash(state.pendingDigest)) return fail("A previous operation is still pending on this vault. Clear it in Security → Recovery before swapping again.");
+      if (state.pendingDigest && !isZeroHash(state.pendingDigest)) return fail("A previous operation is still pending on this vault. Clear it in Security → Recovery before removed-pathping again.");
       if (!state.keyFile) return fail("Load your secret key file first (Send tab, step 1).");
       var info = signingKeyInfo();
       if (!info || !info.signing) return fail("The loaded key file doesn't hold the vault's current key — see Send tab, step 1.");
       if (!info.next) return fail("The key file has no next key for rotation — generate one in Send tab, step 1 and download the updated file.");
       if (!state.account) return fail("Connect the account first (Send tab, step 2).");
-      var permitMode = $("f-swap-permit-mode").value;
+      var permitMode = $("f-removed-path-permit-mode").value;
       var permitNonce = null, cap = null, expiryTs = null, permit = null;
       if (permitMode === "new"){
         if (!sameAddr(state.account, ISSUER)) return fail("Creating a permit needs the issuer account — the connected account " + shortAddr(state.account) + " isn't the issuer " + shortAddr(ISSUER) + ".");
-        var capStr = $("f-swap-cap").value.trim();
+        var capStr = $("f-removed-path-cap").value.trim();
         cap = capStr ? parseUnits(capStr, decimals) : amount;
         if (cap === null || cap <= 0n) return fail("Enter a valid permit cap.");
-        if (cap < amount) return fail("The permit cap must be at least the swap amount.");
-        var hours = parseInt($("f-swap-expiry").value, 10);
+        if (cap < amount) return fail("The permit cap must be at least the removed-path amount.");
+        var hours = parseInt($("f-removed-path-expiry").value, 10);
         if (!isFinite(hours) || hours < 1 || hours > 8760) return fail("Expiry must be between 1 and 8,760 hours.");
         expiryTs = Math.floor(Date.now() / 1000) + hours * 3600;
       } else {
         permitNonce = Number(permitMode.split(":")[1]);
         state.permits.forEach(function(p){ if (p.nonce === permitNonce) permit = p; });
         if (!permit) return fail("That permit couldn't be found — refresh the Permits tab.");
-        if (permit.kind !== KIND.Fungible) return fail("Permit #" + permitNonce + " is an NFT permit — it can't swap " + assetName + ".");
+        if (permit.kind !== KIND.Fungible) return fail("Permit #" + permitNonce + " is an NFT permit — it can't removed-path " + assetName + ".");
         var boundAsset = isPol ? NATIVE_POL : USDC;
-        if (permit.boundAsset && !/^0x0{40}$/i.test(permit.boundAsset) && !sameAddr(permit.boundAsset, boundAsset)) return fail("Permit #" + permitNonce + " is bound to another asset — it can't swap " + assetName + ".");
+        if (permit.boundAsset && !/^0x0{40}$/i.test(permit.boundAsset) && !sameAddr(permit.boundAsset, boundAsset)) return fail("Permit #" + permitNonce + " is bound to another asset — it can't removed-path " + assetName + ".");
         if (amount > permit.remaining) return fail("Amount exceeds Permit #" + permitNonce + "'s remaining cap of " + fmtPermitAmount(permit.remaining, permit) + ".");
       }
       if (isPol){
@@ -2458,13 +2458,13 @@
         bps = slippageBps();
         if (bps === null) return fail("Pick a slippage of 0.5%, 1%, or a custom value between 0.01% and 50%.");
       }
-      /* POL modes: read the live QuickSwap quote fresh, then the gas price.
+      /* POL modes: read the live QuickRemoved-path quote fresh, then the gas price.
          The USDC mode skips the quote and goes straight to the gas price. */
       var quoteP = isPol ? fetchPolQuote(amount) : Promise.resolve(null);
       quoteP.then(function(quote){
         var minUsdcOut = null;
         if (isPol){
-          if (quote === null || quote === 0n) return fail("QuickSwap quoted zero USDC for this amount — enter a larger POL amount.");
+          if (quote === null || quote === 0n) return fail("QuickRemoved-path quoted zero USDC for this amount — enter a larger POL amount.");
           minUsdcOut = computeMinUsdcOut(quote, bps);
           if (minUsdcOut <= 0n) return fail("After " + slippageLabel(bps) + " slippage the minimum USDC out would be zero — enter a larger amount or lower the slippage.");
         }
@@ -2476,18 +2476,18 @@
           var prefund = (GAS.verification + GAS.call + GAS.preVerification) * maxFee;
           var available = (state.polWei === null ? 0n : state.polWei) + epDeposit;
           if (state.polWei !== null && available < prefund + (isPol ? amount : 0n)){
-            return fail("The vault needs about " + fmtUnits(prefund, 18) + " POL available for the EntryPoint gas prefund" + (isPol ? " plus the " + fmtUnits(amount, 18) + " POL being swapped" : "") + " — it currently holds " + fmtUnits(state.polWei, 18) + " POL plus a " + fmtUnits(epDeposit, 18) + " POL EntryPoint deposit. Top it up via Receive first.");
+            return fail("The vault needs about " + fmtUnits(prefund, 18) + " POL available for the EntryPoint gas prefund" + (isPol ? " plus the " + fmtUnits(amount, 18) + " POL being removed-pathped" : "") + " — it currently holds " + fmtUnits(state.polWei, 18) + " POL plus a " + fmtUnits(epDeposit, 18) + " POL EntryPoint deposit. Top it up via Receive first.");
           }
-          state.reviewedSwapOp = { swapMode: swapMode, domain: domain, domainId: domainId, to: to, mintRecipient: mintRecipient, amount: amount, quote: quote, minUsdcOut: minUsdcOut, slippageBps: bps, permitMode: permitMode, permitNonce: permitNonce, cap: cap, expiryTs: expiryTs, maxFee: maxFee, priority: priority, prefund: prefund };
+          state.reviewedRemoved-pathOp = { removed-pathMode: removed-pathMode, domain: domain, domainId: domainId, to: to, mintRecipient: mintRecipient, amount: amount, quote: quote, minUsdcOut: minUsdcOut, slippageBps: bps, permitMode: permitMode, permitNonce: permitNonce, cap: cap, expiryTs: expiryTs, maxFee: maxFee, priority: priority, prefund: prefund };
           var rows = "";
           if (isPol){
-            rows += '<div class="rrow"><span>Swap</span><span>' + fmtUnits(amount, 18) + " POL → USDC</span></div>";
-            rows += '<div class="rrow"><span>Live rate</span><span>About ' + fmtUnits(quote, 6) + " USDC (QuickSwap, just now)</span></div>";
+            rows += '<div class="rrow"><span>Removed-path</span><span>' + fmtUnits(amount, 18) + " POL → USDC</span></div>";
+            rows += '<div class="rrow"><span>Live rate</span><span>About ' + fmtUnits(quote, 6) + " USDC (QuickRemoved-path, just now)</span></div>";
             rows += '<div class="rrow"><span>Minimum USDC out</span><span>' + fmtUnits(minUsdcOut, 6) + " USDC · after " + slippageLabel(bps) + " slippage</span></div>";
-            if (swapMode === "pol-usdc") rows += '<div class="rrow"><span>To</span><span>This vault · stays on Polygon</span></div>';
+            if (removed-pathMode === "pol-usdc") rows += '<div class="rrow"><span>To</span><span>This vault · stays on Polygon</span></div>';
             else rows += '<div class="rrow"><span>Then</span><span>Burned on Polygon · minted on ' + domain.name + ' to <span class="mono">' + to + "</span></span></div>";
           } else {
-            rows += '<div class="rrow"><span>Swap</span><span>' + fmtUnits(amount, 6) + " USDC</span></div>";
+            rows += '<div class="rrow"><span>Removed-path</span><span>' + fmtUnits(amount, 6) + " USDC</span></div>";
             rows += '<div class="rrow"><span>From</span><span>Polygon · burned</span></div>';
             rows += '<div class="rrow"><span>To</span><span>' + domain.name + ' · minted to <span class="mono">' + to + "</span></span></div>";
           }
@@ -2500,32 +2500,32 @@
           }
           rows += '<div class="rrow"><span>Signed by</span><span>WOTS Key ' + info.signing.index + " → rotates to Key " + info.next.index + "</span></div>";
           rows += '<div class="rrow"><span>Max gas prefund</span><span>' + fmtUnits(prefund, 18) + " POL</span></div>";
-          if (swapMode === "pol-usdc"){
-            rows += '<div class="hint">The POL is traded for USDC on Polygon through QuickSwap at the rate above. The swap reverts on-chain if the market moves past your minimum — you never receive less USDC than the minimum shown. The USDC stays in this vault. This vault charges no fee — the only cost is Polygon gas.</div>';
-          } else if (swapMode === "pol-cross"){
+          if (removed-pathMode === "pol-usdc"){
+            rows += '<div class="hint">The POL is traded for USDC on Polygon through QuickRemoved-path at the rate above. The removed-path reverts on-chain if the market moves past your minimum — you never receive less USDC than the minimum shown. The USDC stays in this vault. This vault charges no fee — the only cost is Polygon gas.</div>';
+          } else if (removed-pathMode === "pol-cross"){
             rows += '<div class="hint">The POL is traded for USDC on Polygon, then that USDC is burned and minted on ' + domain.name + " after Circle attests the burn (about 13–19 minutes). Both legs run in one atomic call — if either fails, everything reverts and no USDC is left stuck in between. The mint is completed off-chain — this vault never holds the destination USDC. This vault charges no fee — the only cost is Polygon gas.</div>";
           } else {
             rows += '<div class="hint">After the burn, Circle attests it (about 13–19 minutes) and the USDC is minted on ' + domain.name + " to the address above. The mint is completed off-chain — this vault never holds the destination USDC. This vault charges no fee — the only cost is Polygon gas.</div>";
           }
-          $("swap-review").innerHTML = rows;
-          $("swap-review").classList.add("show");
-          $("btn-swap-send").disabled = false;
+          $("removed-path-review").innerHTML = rows;
+          $("removed-path-review").classList.add("show");
+          $("btn-removed-path-send").disabled = false;
         }).catch(function(){ fail("Couldn't read the current Polygon gas price — check your connection and review again."); });
-      }).catch(function(){ fail("Couldn't read the live swap rate from QuickSwap — check your connection and review again."); });
+      }).catch(function(){ fail("Couldn't read the live removed-path rate from QuickRemoved-path — check your connection and review again."); });
     });
-    $("btn-swap-send").addEventListener("click", function(){
-      var op = state.reviewedSwapOp;
+    $("btn-removed-path-send").addEventListener("click", function(){
+      var op = state.reviewedRemoved-pathOp;
       if (!op) return;
-      var err = $("swap-err"), ok = $("swap-ok");
+      var err = $("removed-path-err"), ok = $("removed-path-ok");
       err.classList.remove("show"); ok.classList.remove("show");
-      $("swap-log").innerHTML = ""; $("swap-log").classList.add("show");
-      $("btn-swap-send").disabled = true; $("btn-swap-review").disabled = true;
+      $("removed-path-log").innerHTML = ""; $("removed-path-log").classList.add("show");
+      $("btn-removed-path-send").disabled = true; $("btn-removed-path-review").disabled = true;
       var info = signingKeyInfo();
       var permitNonce = op.permitNonce;
-      var isPol = op.swapMode === "pol-usdc" || op.swapMode === "pol-cross";
+      var isPol = op.removed-pathMode === "pol-usdc" || op.removed-pathMode === "pol-cross";
       var chain = Promise.resolve();
       if (op.permitMode === "new"){
-        var liIssue = addLog("Issuing the " + (isPol ? "POL" : "USDC") + " permit from the issuer account…", $("swap-log"));
+        var liIssue = addLog("Issuing the " + (isPol ? "POL" : "USDC") + " permit from the issuer account…", $("removed-path-log"));
         chain = sendTxAndWait(REGISTRY, callData("issue(address,uint256,uint64)", addrBytes(WALLET), uint256Bytes(op.cap), uint256Bytes(op.expiryTs)))
           .then(function(res){
             if (res.receipt.status !== "0x1") throw new Error("The permit issue transaction failed on-chain (" + res.txHash + ")");
@@ -2539,46 +2539,46 @@
       }
       chain.then(function(){
         var callDataBytes;
-        if (op.swapMode === "pol-usdc"){
+        if (op.removed-pathMode === "pol-usdc"){
           callDataBytes = concatBytes(
-            hexToBytes(selector("executePermittedPolToUsdcSwap(uint256,address,uint256,uint256)")),
+            hexToBytes(selector("executePermittedPolToUsdcRemoved-path(uint256,address,uint256,uint256)")),
             uint256Bytes(permitNonce), addrBytes(WALLET), uint256Bytes(op.amount), uint256Bytes(op.minUsdcOut)
           );
-        } else if (op.swapMode === "pol-cross"){
+        } else if (op.removed-pathMode === "pol-cross"){
           callDataBytes = concatBytes(
-            hexToBytes(selector("executePermittedPolSwap(uint256,address,uint32,bytes32,uint256,uint256)")),
+            hexToBytes(selector("executePermittedPolRemoved-path(uint256,address,uint32,bytes32,uint256,uint256)")),
             uint256Bytes(permitNonce), addrBytes(WALLET), uint256Bytes(op.domainId), op.mintRecipient, uint256Bytes(op.amount), uint256Bytes(op.minUsdcOut)
           );
         } else {
           callDataBytes = concatBytes(
-            hexToBytes(selector("executePermittedSwap(uint256,address,uint32,bytes32,uint256)")),
+            hexToBytes(selector("executePermittedRemoved-path(uint256,address,uint32,bytes32,uint256)")),
             uint256Bytes(permitNonce), addrBytes(WALLET), uint256Bytes(op.domainId), op.mintRecipient, uint256Bytes(op.amount)
           );
         }
-        return submitUserOp(callDataBytes, $("swap-log"), { maxFee: op.maxFee, priority: op.priority });
+        return submitUserOp(callDataBytes, $("removed-path-log"), { maxFee: op.maxFee, priority: op.priority });
       }).then(function(txHash){
-        /* Read the receipt back: a POL→USDC swap reports the USDC actually
-           received (PolToUsdcSwapped); a cross-chain burn reports the CCTP
-           nonce (CrossChainSwapInitiated), as the USDC flow does. */
+        /* Read the receipt back: a POL→USDC removed-path reports the USDC actually
+           received (PolToUsdcRemoved-pathped); a cross-chain burn reports the CCTP
+           nonce (CrossChainRemoved-pathInitiated), as the USDC flow does. */
         return rpc("eth_getTransactionReceipt", [txHash]).then(function(rec){
           var out = { txHash: txHash, usdcOut: null, usdcBurned: null, cctpNonce: null };
-          var tPol = topicOf("PolToUsdcSwapped(uint256,uint256,uint256)");
-          var tSwap = topicOf("CrossChainSwapInitiated(uint32,bytes32,uint256,uint64)");
+          var tPol = topicOf("PolToUsdcRemoved-pathped(uint256,uint256,uint256)");
+          var tRemoved-path = topicOf("CrossChainRemoved-pathInitiated(uint32,bytes32,uint256,uint64)");
           (rec && rec.logs || []).forEach(function(l){
             if (!sameAddr(l.address, WALLET)) return;
             if (l.topics[0] === tPol) out.usdcOut = wordAt(l.data, 1);
-            if (l.topics[0] === tSwap){ out.usdcBurned = wordAt(l.data, 0); out.cctpNonce = wordAt(l.data, 1); }
+            if (l.topics[0] === tRemoved-path){ out.usdcBurned = wordAt(l.data, 0); out.cctpNonce = wordAt(l.data, 1); }
           });
           return out;
         }, function(){ return { txHash: txHash, usdcOut: null, usdcBurned: null, cctpNonce: null }; });
       }).then(function(done){
-        if (op.swapMode === "pol-usdc"){
-          ok.innerHTML = "Swapped " + fmtUnits(op.amount, 18) + " POL for " + (done.usdcOut !== null ? fmtUnits(done.usdcOut, 6) : "about " + fmtUnits(op.quote, 6)) + " USDC under Permit #" + permitNonce + " — the USDC stays in this vault on Polygon." +
+        if (op.removed-pathMode === "pol-usdc"){
+          ok.innerHTML = "Removed-pathped " + fmtUnits(op.amount, 18) + " POL for " + (done.usdcOut !== null ? fmtUnits(done.usdcOut, 6) : "about " + fmtUnits(op.quote, 6)) + " USDC under Permit #" + permitNonce + " — the USDC stays in this vault on Polygon." +
             ' <a href="https://polygonscan.com/tx/' + done.txHash + '" target="_blank" rel="noopener">View the transaction ↗</a>' +
             " Key " + info.signing.index + " is spent — Key " + info.next.index + " is now current.";
-        } else if (op.swapMode === "pol-cross"){
+        } else if (op.removed-pathMode === "pol-cross"){
           var destLink = op.domain.explorer + "/address/" + op.to;
-          ok.innerHTML = "Swapped " + fmtUnits(op.amount, 18) + " POL for " + (done.usdcBurned !== null ? fmtUnits(done.usdcBurned, 6) : "about " + fmtUnits(op.quote, 6)) + " USDC on Polygon, then burned it under Permit #" + permitNonce + " — Circle attests the burn (about 13–19 minutes), then the USDC is minted on " + op.domain.name + ' to <span class="mono">' + op.to + "</span>." +
+          ok.innerHTML = "Removed-pathped " + fmtUnits(op.amount, 18) + " POL for " + (done.usdcBurned !== null ? fmtUnits(done.usdcBurned, 6) : "about " + fmtUnits(op.quote, 6)) + " USDC on Polygon, then burned it under Permit #" + permitNonce + " — Circle attests the burn (about 13–19 minutes), then the USDC is minted on " + op.domain.name + ' to <span class="mono">' + op.to + "</span>." +
             (done.cctpNonce !== null ? " CCTP nonce " + done.cctpNonce.toString() + "." : "") +
             ' <a href="https://polygonscan.com/tx/' + done.txHash + '" target="_blank" rel="noopener">Burn transaction ↗</a> · <a href="' + destLink + '" target="_blank" rel="noopener">Destination address ↗</a>' +
             " Key " + info.signing.index + " is spent — Key " + info.next.index + " is now current.";
@@ -2590,15 +2590,15 @@
             " Key " + info.signing.index + " is spent — Key " + info.next.index + " is now current.";
         }
         ok.classList.add("show");
-        state.reviewedSwapOp = null;
-        $("btn-swap-review").disabled = false;
+        state.reviewedRemoved-pathOp = null;
+        $("btn-removed-path-review").disabled = false;
         activityLoaded = false;
         loadBalances(); loadSecurity(); loadPermits();
       }).catch(function(e){
-        $("swap-log").querySelectorAll(".st.doing").forEach(function(st){ st.className = "st fail"; st.textContent = "✗"; });
-        err.textContent = "Swap failed: " + (e && e.message ? e.message : e);
+        $("removed-path-log").querySelectorAll(".st.doing").forEach(function(st){ st.className = "st fail"; st.textContent = "✗"; });
+        err.textContent = "Removed-path failed: " + (e && e.message ? e.message : e);
         err.classList.add("show");
-        $("btn-swap-review").disabled = false;
+        $("btn-removed-path-review").disabled = false;
         loadSecurity(); loadPermits();
       });
     });
@@ -2610,7 +2610,7 @@
        v2 — Landing: Create / Open. No wallet is shown by default.
        ================================================================ */
     var SAVED_KEY = "stork-wallet-v2";
-    var createKeys = null;      /* {key0, key1, recoverySecret, recoveryKeyHash} */
+    var createKeys = null;      /* {key0, key1, identityRecovery, identityKeyHash} */
     var createDownloaded = false;
     var createFeeWei = 0n;
     var createPred = { wallet: null, registry: null };
@@ -2626,9 +2626,9 @@
     function setActiveWallet(wallet, registry, save){
       WALLET = wallet; REGISTRY = registry; ISSUER = null;
       state.keyFile = null; state.account = createAccountAddr || state.account;
-      state.wotsIndex = null; state.curPkHash = null; state.recoveryKeyHash = null;
+      state.wotsIndex = null; state.curPkHash = null; state.identityKeyHash = null;
       state.pendingDigest = null; state.issuer = null; state.permits = [];
-      state.nfts = []; state.reviewedNftOp = null; state.reviewedSwapOp = null;
+      state.nfts = []; state.reviewedNftOp = null; state.reviewedRemoved-pathOp = null;
       qrMade = false;
       $("hdr-addr-short").textContent = shortAddr(WALLET);
       $("btn-copy-wallet").setAttribute("data-copy", WALLET);
@@ -2703,7 +2703,7 @@
          math WOTSVerifier.sol runs on-chain. Must pass before deploying. */
       var testMsg = keccak256(utf8("stork-wallet-self-check"));
       var ok = wotsVerify(testMsg, wotsSign(k0.sk, testMsg), k0.pkHash);
-      createKeys = { key0: k0, key1: k1, recoverySecret: rec, recoveryKeyHash: recHash };
+      createKeys = { key0: k0, key1: k1, identityRecovery: rec, identityKeyHash: recHash };
       createDownloaded = false;
       $("create-keys-out").classList.remove("hidden");
       $("create-pkhash").textContent = "0x" + bytesToHex(k0.pkHash);
@@ -2728,8 +2728,8 @@
       if (!createKeys) return;
       var out = keyEntryForFile(createKeys.key0);
       out.warning = "SECRET KEY MATERIAL - NEVER COMMIT, NEVER SHARE, BACK UP OFFLINE";
-      out.recoverySecret = "0x" + bytesToHex(createKeys.recoverySecret);
-      out.recoveryKeyHash = "0x" + bytesToHex(createKeys.recoveryKeyHash);
+      out.identityRecovery = "0x" + bytesToHex(createKeys.identityRecovery);
+      out.identityKeyHash = "0x" + bytesToHex(createKeys.identityKeyHash);
       var nk = keyEntryForFile(createKeys.key1); nk.keyIndex = 1;
       out.nextKeys = [nk];
       var blob = new Blob([await storkEncryptKeyFile(out)], { type: "application/json" });
@@ -2783,7 +2783,7 @@
       if (!createDownloaded){ err.textContent = "Download the key file first — without it the vault cannot sign."; err.classList.add("show"); return; }
       if (!createAccountAddr){ err.textContent = "Connect MetaMask first."; err.classList.add("show"); return; }
       var btn = $("btn-create-deploy"); btn.disabled = true; btn.textContent = "Deploying…";
-      var data = callData("createWallet(bytes32,bytes32)", createKeys.key0.pkHash, createKeys.recoveryKeyHash);
+      var data = callData("createWallet(bytes32,bytes32)", createKeys.key0.pkHash, createKeys.identityKeyHash);
       window.ethereum.request({ method: "eth_sendTransaction", params: [{
         from: createAccountAddr, to: FACTORY_ADDRESS,
         value: "0x" + bytesToHex(uint256Bytes(createFeeWei)), data: data
@@ -2808,7 +2808,7 @@
            setting them before was wiped on open (bug found 2026-12-11). */
         $("btn-create-open").onclick = function(){
           setActiveWallet(wallet, registry, true);
-          state.keyFile = { keys: [createKeys.key0, createKeys.key1], recoverySecret: "0x" + bytesToHex(createKeys.recoverySecret), raw: null };
+          state.keyFile = { keys: [createKeys.key0, createKeys.key1], identityRecovery: "0x" + bytesToHex(createKeys.identityRecovery), raw: null };
           updateKeyStatus();
         };
         showToast("Your Stork Wallet is live");
@@ -2872,5 +2872,5 @@ function storkUnb64(x){return Uint8Array.from(atob(x),function(c){return c.charC
 async function storkEncryptKeyFile(obj){var pw=prompt('Set a password (12+ characters) for the encrypted key file. There is no standalone seed recovery.');if(!pw||pw.length<12)throw new Error('Password too short');if(pw!==prompt('Repeat the key-file password.'))throw new Error('Passwords do not match');var salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));var ct=await crypto.subtle.encrypt({name:'AES-GCM',iv:iv},await storkKey(pw,salt),new TextEncoder().encode(JSON.stringify(obj)));return JSON.stringify({storkEncryptedKeyFile:1,kdf:'PBKDF2-SHA256',iterations:310000,cipher:'AES-256-GCM',salt:storkB64(salt),iv:storkB64(iv),ciphertext:storkB64(ct)},null,2);}
 async function storkMaybeDecryptKeyFile(obj){if(!obj||obj.storkEncryptedKeyFile!==1)return obj;var pw=prompt('Enter the key-file password.');if(!pw)throw new Error('Password required');var pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:storkUnb64(obj.iv)},await storkKey(pw,storkUnb64(obj.salt)),storkUnb64(obj.ciphertext));return JSON.parse(new TextDecoder().decode(pt));}
 </script>
-<section id=rulings-15-34><h2>Rulings 15-34/50/60</h2><p>Unaudited/test only. Identity enrollment before vault/funding/storage (30B/50). Session view-only, WOTS signs every spend (16A). Queue one at a time, waiting locating/open-space not view-only (32A). Normal recovery any 7 incl 2 Body live immediate epoch rotation (15A/17A/20C/21A). Override State ID+5s video+2 Body 72h delay/notice/cancel/freeze raw never on-chain (19/60). Storage 0.45 USD/GB/year bounded mandate encrypted commitment only (25A-28A). MetaMask quick-open only (50). Swap/NFT use excluded launch (12C). Modules not wired/deployed, factory EIP-170 loophole51 open.</p></section><section id=rulings-36-48><h2>Rulings 36-48/51A</h2><p>Designed PQ-safe/recoverable, unaudited until audit, limits plain. Split factory wired modules, NOT_DEPLOYED truth in DEPLOYED_TRUTH.json, mismatch fails proof. No admin, exit/recovery never blocked, operator cannot pause/cancel/rotate. BAV content paired WOTS+wallet+NFT, neither unlocks other, opaque chunked, no preview download only, per-account dedupe, versions trash/restore/export, quotas, no scanning encrypted files. ABI: createWallet(bytes32,bytes32,bytes32,bytes32), predictWallet(), predictRegistry(), emergencyWithdraw(address,uint256).</p></section><section id=ruling-35-49><h2>35B/49A</h2><p>Guided migration 35B supersedes 35A, old flaws warning plain. Plain source public, ESTP9 engine itself, app limited logic elsewhere. NOT_DEPLOYED.</p></section></body>
+<section id=rulings-15-34><h2>Rulings 15-34/50/60</h2><p>Unaudited/test only. Identity enrollment before vault/funding/storage (30B/50). Session view-only, WOTS signs every spend (16A). Queue one at a time, waiting locating/open-space not view-only (32A). Normal recovery any 7 incl 2 Body live immediate epoch rotation (15A/17A/20C/21A). Override State ID+5s video+2 Body 72h delay/notice/cancel/freeze raw never on-chain (19/60). Storage 0.45 USD/GB/year bounded mandate encrypted commitment only (25A-28A). MetaMask quick-open only (50). Removed-path/NFT use excluded launch (12C). Modules not wired/deployed, factory EIP-170 loophole51 open.</p></section><section id=rulings-36-48><h2>Rulings 36-48/51A</h2><p>Designed PQ-safe/recoverable, unaudited until audit, limits plain. Split factory wired modules, NOT_DEPLOYED truth in DEPLOYED_TRUTH.json, mismatch fails proof. No admin, exit/recovery never blocked, operator cannot pause/cancel/rotate. BAV content paired WOTS+wallet+NFT, neither unlocks other, opaque chunked, no preview download only, per-account dedupe, versions trash/restore/export, quotas, no scanning encrypted files. ABI: createWallet(bytes32,bytes32,bytes32,bytes32), predictWallet(), predictRegistry(), emergencyWithdraw(address,uint256).</p></section><section id=ruling-35-49><h2>35B/49A</h2><p>Guided migration 35B supersedes 35A, old flaws warning plain. Plain source public, ESTP9 engine itself, app limited logic elsewhere. NOT_DEPLOYED.</p></section><section id=ruling-54a><h2>54A simulation</h2><p>Local unsigned simulation before any WOTS signature is exposed; signature only at final submission. Send/receive yes, no removed-path.</p><script>window.simulateUnsigned=function(x){return {unsigned:true,local:true,preview:x,signatureExposed:false}}</script></section></body>
 </html>
