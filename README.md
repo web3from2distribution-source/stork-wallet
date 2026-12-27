@@ -1,3 +1,5 @@
+> **Rulings 1-80 / NOT_DEPLOYED (2026-12-27):** 78A plain source public scrutiny only, ESTP9 separate. 79 dbprecept first. 80 grants/fintech HELD - no submit/outreach. Tim EVM replaces Luna (historical Luna mentions are history only); no Tim release. Hezuendama held as a later separate app. See `docs/RULINGS-78A-80.md`. This banner does not claim deployment readiness.
+
 > WARNING: Unaudited prototype, test amounts only. Deployed generation predates rulings 1-14/50; not exact-match verified for real funds. See SECURITY_RULINGS.md.
 
 # Stork Wallet (Beta)
