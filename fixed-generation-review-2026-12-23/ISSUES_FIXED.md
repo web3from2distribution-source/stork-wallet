@@ -5,7 +5,6 @@ Status: **review candidate, not deployed, not live, not validated.** Current dep
 ## Critical fixes
 
 1. **Unsigned `nextPkHash` substitution.** Old `validateUserOp` verified WOTS over `userOpHash` only, then set `currentWotsPkHash = nextPkHash`. A mempool/bundler observer could substitute their own `nextPkHash` during a legitimate spend and rotate the wallet to their key. Fixed: `nextPkHash` is inside a domain-separated WOTS-signed digest bound to chain, wallet, userOpHash, index, current pkHash, EntryPoint nonce, and callData hash. Substitution invalidates the signature; malformed signatures return `SIG_FAILED` without burning the index.
-2. **Reusable public identity recovery.** Old `replaceStuckOperation(identityRecovery, replacementWotsPkHash)` had no caller restriction and the secret traveled in plain calldata, becoming public and reusable forever after first use. Fixed: reusable secret path removed. Recovery is guardian-proposed, delay/cancel, one-time, expiring, auto-cancelled by any successful live-key validation; proposal overwrite cannot reset the delay.
 3. **NFT permit drawing removed-path / ERC1155 callback unreachable.** Found in adversarial review of the fixes. Fixed so permit kind binding cannot be crossed and ERC1155 receive path is reachable under its own permit.
 
 ## Authority and permit fixes
