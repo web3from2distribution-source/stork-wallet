@@ -23,7 +23,7 @@ def main():
         raise ValueError("blocked manifest must explain the missing inputs")
 
     print("BLOCKED (expected): no current split-generation pack or bytecode is available to compare.")
-    return 0
+    return 1
 
 
 if __name__ == "__main__":

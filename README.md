@@ -1,5 +1,7 @@
 # Stork Wallet — deployment preparation (NOT_DEPLOYED)
 
+**Designed PQ-safe/recoverable, unaudited, NOT_DEPLOYED.** Limits, plain: design intent only, not proven and not guaranteed; no audit; not deployed; do not use with real funds; recovery is not guaranteed; only documented paths are supported and other asset actions are unsupported; costs are not stated as zero.
+
 This repository contains a static UI prototype and historical review artifacts. It is **not deployed, not audited, not ready for real funds, and not authorized for wallet actions**. The intended UI state is read-only/local-only; current code must be kept fail-closed until stale network and wallet paths are removed or guarded.
 
 ## Current gates
