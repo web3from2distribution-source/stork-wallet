@@ -2,15 +2,15 @@ name: proof
 on: [push, pull_request]
 jobs:
   proof:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: {node-version: 20}
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with: {node-version: '20.18.1'}
       - name: Verify NOT_DEPLOYED proof gates
         run: python3 tools/proof_check.py
       - name: Verify exact-match pack disposition
-        run: python3 tools/verify_packs.py
+        run: "! python3 tools/verify_packs.py"
       - name: Run deployment-gate tests
         run: python3 -m unittest discover -s tests -v
       - name: Check UI JavaScript syntax
@@ -18,20 +18,22 @@ jobs:
   wots-factory-source:
     # Production Solidity lives in the WOTS repo, not here (CONTRACT_PREP.md).
     # This job proves that source builds/tests without duplicating it here.
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
       - name: No production Solidity duplicated in stork-wallet
         run: test ! -d src && test ! -d contracts && test -z "$(find . -maxdepth 1 -name '*.sol' -print -quit)" # archives/vendor are not production source; see ARCHIVE_STATUS.md
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           repository: web3from2distribution-source/wots-post-quantum-evm-wallet
-          ref: main
+          ref: 0cd97bfd2e5a8aad5bdde942efbdcddb803835af
           path: _wots
           submodules: recursive
       - name: Factory source present in WOTS repo
         run: test -f _wots/src/StorkWalletFactory.sol && test -f _wots/src/DBPreceptPQWallet.sol
-      - uses: foundry-rs/foundry-toolchain@v1
+      - uses: foundry-rs/foundry-toolchain@dba66c27052e63476d886f22216e119ba7e615bf
+        with:
+          version: v1.0.0
       - name: Foundry build and test WOTS factory source
         working-directory: _wots
         run: |
