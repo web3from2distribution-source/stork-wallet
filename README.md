@@ -15,7 +15,7 @@ This repository contains a static UI prototype and historical review artifacts. 
 
 ```sh
 python3 tools/proof_check.py
-python3 tools/verify_packs.py
+! python3 tools/verify_packs.py # expect FAIL: pack BLOCKED, fail-closed
 python3 -m unittest discover -s tests
 python3 tools/check_ui_scripts.py
 ```
