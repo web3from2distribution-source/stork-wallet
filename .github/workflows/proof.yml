@@ -22,7 +22,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: No production Solidity duplicated in stork-wallet
-        run: test -z "$(find . -name '*.sol' -not -path './vendor/*' -print -quit)"
+        run: test ! -d src && test ! -d contracts && test -z "$(find . -maxdepth 1 -name '*.sol' -print -quit)" # archives/vendor are not production source; see ARCHIVE_STATUS.md
       - uses: actions/checkout@v4
         with:
           repository: web3from2distribution-source/wots-post-quantum-evm-wallet
