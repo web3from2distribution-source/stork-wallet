@@ -15,3 +15,25 @@ jobs:
         run: python3 -m unittest discover -s tests -v
       - name: Check UI JavaScript syntax
         run: python3 tools/check_ui_scripts.py
+  wots-factory-source:
+    # Production Solidity lives in the WOTS repo, not here (CONTRACT_PREP.md).
+    # This job proves that source builds/tests without duplicating it here.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: No production Solidity duplicated in stork-wallet
+        run: test -z "$(find . -name '*.sol' -not -path './vendor/*' -print -quit)"
+      - uses: actions/checkout@v4
+        with:
+          repository: web3from2distribution-source/wots-post-quantum-evm-wallet
+          ref: main
+          path: _wots
+          submodules: recursive
+      - name: Factory source present in WOTS repo
+        run: test -f _wots/src/StorkWalletFactory.sol && test -f _wots/src/DBPreceptPQWallet.sol
+      - uses: foundry-rs/foundry-toolchain@v1
+      - name: Foundry build and test WOTS factory source
+        working-directory: _wots
+        run: |
+          forge build
+          forge test -vv
