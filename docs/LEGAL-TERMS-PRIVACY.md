@@ -36,3 +36,4 @@ Collect the minimum data needed to operate the feature the user asked for. Metad
 ## Still open
 
 L6, L7, L8, L9, L10, L11, and L12 remain open, including governing law/venue (counsel-filtered), audit commissioning, insurance, entity/tax, DMCA agent, accessibility, and any launch/real-funds decision. Nothing here authorizes contacting or commissioning anyone, spending, deploying, paying gas, signing, or releasing funds.
+Operator-power addendum (from `docs/AUDIT-LEGAL-PREP.md` §3): a permit issuer, if operated, can issue and revoke permits within the permit system's rules; recovery guardians/guardians, if appointed, can participate in recovery as the recovery rules allow and a compromised or colluding guardian set is a risk to disclose, not hide. These are operator/user-appointed powers as applicable and must be named in UI copy wherever permits or guardians are offered.
